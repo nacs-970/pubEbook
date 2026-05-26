@@ -37,7 +37,7 @@ Decimal phases appear between their surrounding integers in numeric order.
 Plans:
 **Wave 1**
 
-- [ ] 01-01-PLAN.md — Walking Skeleton: uv venv, scaffold, one real SE book scraped + rendered end-to-end
+- [x] 01-01-PLAN.md — Walking Skeleton: uv venv, scaffold, one real SE book scraped + rendered end-to-end
 
 **Wave 2** *(blocked on Wave 1 completion)*
 
@@ -93,6 +93,6 @@ Phases execute in numeric order: 1 → 2 → 3
 
 | Phase | Plans Complete | Status | Completed |
 |-------|----------------|--------|-----------|
-| 1. Catalog Foundation | 0/4 | Planned | - |
+| 1. Catalog Foundation | 1/4 | In Progress|  |
 | 2. Reading Loop | 0/TBD | Not started | - |
 | 3. Recommendations | 0/TBD | Not started | - |
