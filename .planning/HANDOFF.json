@@ -1,32 +1,56 @@
 {
   "version": "1.0",
-  "timestamp": "2026-05-26T00:00:00Z",
-  "phase": "1",
-  "phase_name": "Catalog Foundation",
+  "timestamp": "2026-05-26T15:30:18.354Z",
+  "phase": "01",
+  "phase_name": "catalog-foundation",
   "phase_dir": ".planning/phases/01-catalog-foundation",
-  "plan": null,
-  "task": null,
-  "total_tasks": null,
+  "plan": 2,
+  "task": 0,
+  "total_tasks": 3,
   "status": "paused",
-  "completed_tasks": [
-    {"id": 1, "name": "discuss-phase 1 — context gathered", "status": "done", "commit": "see git log"},
-    {"id": 2, "name": "plan-phase 1 research — 01-RESEARCH.md written", "status": "done", "commit": "see git log"},
-    {"id": 3, "name": "ui-phase 1 — 01-UI-SPEC.md approved", "status": "done", "commit": "docs(01): UI design contract for Phase 1 Catalog Foundation"}
+  "completed_plans": [
+    {
+      "id": "01-01",
+      "name": "Walking Skeleton",
+      "status": "done",
+      "summary": ".planning/phases/01-catalog-foundation/01-01-SUMMARY.md"
+    }
   ],
-  "remaining_tasks": [
-    {"id": 4, "name": "Run /gsd:plan-phase 1 to create PLAN.md files", "status": "not_started"},
-    {"id": 5, "name": "Execute Phase 1 plans", "status": "not_started"}
+  "remaining_plans": [
+    {"id": "01-02", "name": "Full sync + SSE live log", "wave": 2, "status": "not_started"},
+    {"id": "01-03", "name": "Browse: chips + sort + pagination", "wave": 3, "status": "not_started"},
+    {"id": "01-04", "name": "Detail page + hide-read + settings", "wave": 4, "status": "not_started"}
   ],
   "blockers": [],
   "human_actions_pending": [],
   "decisions": [
-    {"decision": "SE catalog is ~1,488 books, not ~600 as stated in prior docs", "rationale": "Live fetch confirmed: 31 pages × 48 books/page", "phase": "1"},
-    {"decision": "FastAPI 0.136.3 has native SSE (fastapi.sse.EventSourceResponse) — no sse-starlette needed", "rationale": "Confirmed via imports on this machine", "phase": "1"},
-    {"decision": "19 SE subject categories (not ~30)", "rationale": "Live filter page confirmed exact list", "phase": "1"},
-    {"decision": "CAT-04 (not-yet-read filter) should use reading_history table with LEFT JOIN, not a read flag on books", "rationale": "Avoids Phase 2 migration; ARCHITECTURE.md already defines reading_history with completed field", "phase": "1"},
-    {"decision": "pretext (D-18) CDN scaffold only in Phase 1 base.html; actual API usage deferred to Phase 2", "rationale": "v0.0.7 is pre-1.0 browser-only; no Phase 1 use case for measurement API", "phase": "1"}
+    {
+      "decision": "SE catalog is ~1,488 books, not ~600 as in prior docs",
+      "rationale": "Live fetch confirmed: 31 pages × 48 books/page",
+      "phase": "01"
+    },
+    {
+      "decision": "FastAPI 0.136.3 has native SSE (fastapi.sse.EventSourceResponse) — no sse-starlette needed",
+      "rationale": "Confirmed via imports on this machine",
+      "phase": "01"
+    },
+    {
+      "decision": "19 SE subject categories (not ~30)",
+      "rationale": "Live filter page confirmed exact list",
+      "phase": "01"
+    },
+    {
+      "decision": "pyproject.toml needs [tool.hatch.build.targets.wheel] packages = [\"db\", \"routes\", \"scraper\"]",
+      "rationale": "Hatchling flat-layout requires explicit package declarations. Fixed in commit 219fc93.",
+      "phase": "01"
+    },
+    {
+      "decision": "Starlette new-style TemplateResponse API on Python 3.14: TemplateResponse(request, name, ctx)",
+      "rationale": "Old style TemplateResponse(name, {'request': req}) raises LRU TypeError on Python 3.14. Auto-fixed by executor in 01-01.",
+      "phase": "01"
+    }
   ],
   "uncommitted_files": [],
-  "next_action": "Run /gsd:plan-phase 1 to create PLAN.md files",
-  "context_notes": "plan-phase 1 was started. Research complete and committed. UI-SPEC approved 2026-05-26 (01-UI-SPEC.md). Walking Skeleton mode is active (MVP mode + first phase of new project). RESEARCH.md contains important corrections to prior docs (catalog count, subject count, schema approach)."
+  "next_action": "Run /gsd:execute-phase 1 to continue from Wave 2 (plan 01-02: full catalog sync + SSE log). Wave 1 complete and merged to master.",
+  "context_notes": "Planning completed this session: 4 plans created (01-01 to 01-04, MVP vertical slices + Walking Skeleton). Plan checker passed (0 blockers after fixes). Execution started: Wave 1 (01-01) complete — FastAPI scaffold + SE scraper proven end-to-end (The Count of Monte Cristo seeded). Tests: 2/2 passing. Paused before Wave 2 spawn."
 }
