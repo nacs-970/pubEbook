@@ -1,0 +1,40 @@
+<!-- POST /sync/start returns this partial to replace #sync-trigger-area.
+     Shows a disabled "Syncing..." button and the live SSE log container. -->
+
+<div id="sync-trigger-area">
+  <!-- Disabled trigger button while sync is running (UI-SPEC copywriting). -->
+  <button type="button" class="btn btn--primary btn--disabled" disabled>
+    Syncing...
+  </button>
+
+  <!-- SSE log container.
+       hx-ext="sse"          — activate the HTMX SSE extension on this element
+       sse-connect           — URL of the SSE stream for this sync run
+       sse-swap="log"        — swap on events named "log" (matches event="log" in generator)
+       hx-swap="beforeend"   — append each new line to the end of this div
+       sse-close="sync-done" — close connection when server emits event="sync-done"
+  -->
+  <div id="sync-log"
+       class="sync-log sync-log--active"
+       hx-ext="sse"
+       sse-connect="/sync/stream/{{ task_id }}"
+       sse-swap="log"
+       hx-swap="beforeend"
+       sse-close="sync-done">
+  </div>
+
+  <!-- Auto-scroll: scroll to the bottom of #sync-log each time content is swapped in. -->
+  <script>
+    (function () {
+      var logEl = document.getElementById('sync-log');
+      if (!logEl) return;
+      logEl.addEventListener('htmx:afterSwap', function () {
+        logEl.scrollTop = logEl.scrollHeight;
+      });
+      // Also remove the pulsing border on sync-done.
+      logEl.addEventListener('htmx:sseClose', function () {
+        logEl.classList.remove('sync-log--active');
+      });
+    })();
+  </script>
+</div>
