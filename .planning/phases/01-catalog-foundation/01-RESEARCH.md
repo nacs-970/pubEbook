@@ -705,25 +705,22 @@ D-18 mandates pretext for "all text measurement and layout throughout the app." 
 
 ---
 
-## Open Questions
+## Open Questions (RESOLVED)
 
-1. **Catalog size confirmation**
+1. **Catalog size confirmation** — RESOLVED
    - What we know: Live count shows ~1,488 books (31 pages × 48/page). All planning docs say ~600.
-   - What's unclear: Was the ~600 number from an older SE catalog snapshot? Or was it always ~1,488 and the estimate was wrong?
-   - Recommendation: Planner should add a Wave 0 task to verify exact book count and update all project docs.
+   - RESOLVED: ~1,488 books (corrected from ~600). Plans use dynamic pagination loop and sync log reflects total near 1,488. ROADMAP success criterion 1 updated accordingly.
 
 2. **FastAPI SSE API surface (0.136.3)** — RESOLVED
    - Verified: `from fastapi.sse import EventSourceResponse, ServerSentEvent` imports successfully in FastAPI 0.136.3 on this machine. No open question remaining.
 
-3. **pretext integration scope**
+3. **pretext integration scope** — RESOLVED
    - What we know: D-18 mandates pretext globally. Phase 1 has no text-measurement need. pretext v0.0.7 is browser-only and pre-1.0.
-   - What's unclear: Whether the user wants pretext scaffolded in Phase 1 (as CDN-include) or if they're OK deferring even the CDN inclusion.
-   - Recommendation: Planner includes CDN link in base.html scaffold; marks actual pretext API usage as Phase 2 work.
+   - RESOLVED: Scaffold CDN include in base.html only; no pretext API calls in Phase 1. Actual pretext API usage deferred to Phase 2+.
 
-4. **Settings page scope in Phase 1**
+4. **Settings page scope in Phase 1** — RESOLVED
    - What we know: D-09 requires a settings page for auto-sync interval. This is listed as a Phase 1 decision.
-   - What's unclear: Whether the settings page is a full UI or a minimal form. The planner must decide scope.
-   - Recommendation: Minimal settings form (just auto-sync days input + submit). Full settings UI is Phase 2+ concern.
+   - RESOLVED: Minimal settings form — auto-sync days input + save button only. Full settings UI is Phase 2+ concern.
 
 ---
 
