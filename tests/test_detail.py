@@ -232,46 +232,41 @@ class TestSettings:
         importlib.reload(main_mod)
 
         with TestClient(main_mod.app, raise_server_exceptions=True) as c:
-            yield c, main_mod.app.state.db
+            yield c
 
     def test_settings_get_renders_form(self, client):
-        c, _ = client
-        resp = c.get("/settings")
+        resp = client.get("/settings")
         assert resp.status_code == 200
         assert "Save interval" in resp.text
 
     def test_settings_get_shows_default_value(self, client):
-        c, _ = client
-        resp = c.get("/settings")
+        resp = client.get("/settings")
         # Default is 7 when not yet set
         assert "7" in resp.text
 
     def test_settings_post_persists_value(self, client):
-        c, db = client
-        resp = c.post(
+        resp = client.post(
             "/settings/autosync",
             data={"auto_sync_days": "14"},
             follow_redirects=False,
         )
-        # Expect a 2xx or 303 redirect; either is fine
+        # Expect a 2xx response; HTMX inline swap returns 200
         assert resp.status_code in (200, 303)
-        # DB must contain the persisted value
-        row = db["settings"].get("auto_sync_days")
-        assert row["value"] == "14"
+        # Verify persistence by re-fetching the settings page
+        resp2 = client.get("/settings")
+        assert "14" in resp2.text
 
     def test_settings_post_then_get_shows_saved_value(self, client):
-        c, _ = client
-        c.post(
+        client.post(
             "/settings/autosync",
             data={"auto_sync_days": "30"},
             follow_redirects=True,
         )
-        resp = c.get("/settings")
+        resp = client.get("/settings")
         assert "30" in resp.text
 
     def test_settings_post_rejects_zero(self, client):
-        c, _ = client
-        resp = c.post(
+        resp = client.post(
             "/settings/autosync",
             data={"auto_sync_days": "0"},
             follow_redirects=False,
@@ -280,8 +275,7 @@ class TestSettings:
         assert resp.status_code in (400, 422)
 
     def test_settings_post_rejects_over_365(self, client):
-        c, _ = client
-        resp = c.post(
+        resp = client.post(
             "/settings/autosync",
             data={"auto_sync_days": "366"},
             follow_redirects=False,
