@@ -1,11 +1,99 @@
-<div class="book-grid">
+{# -----------------------------------------------------------------------
+   list_partial.html — HTMX swap target for grid + pagination.
+
+   This template is included by list.html on full-page loads and returned
+   directly when the HX-Request header is present (chip/sort/page clicks).
+
+   Context variables (all provided by routes/books.py):
+     books            — list of book dicts for the current page
+     total            — total matching books (before pagination)
+     page             — current 1-based page number
+     per_page         — books per page (24)
+     sort             — validated URL sort value
+     selected_subjects — list of active subject slug filters
+     unread_only      — bool
+
+   UI-SPEC: Pagination spec, Copywriting Contract.
+   ----------------------------------------------------------------------- #}
+
+{# ------------------------------------------------------------------ #}
+{# Zero-match empty state — shown when a filter yields no books        #}
+{# ------------------------------------------------------------------ #}
+{% if books | length == 0 %}
+  {% if selected_subjects | length > 0 %}
+  <div class="empty-state" role="status" aria-live="polite">
+    <p class="empty-state__heading">No books match the selected subjects.</p>
+    <p class="empty-state__body">Try clearing some filters or select different subject categories.</p>
+  </div>
+  {% else %}
+  <div class="empty-state" role="status" aria-live="polite">
+    <p class="empty-state__heading">Your catalog is empty</p>
+    <p class="empty-state__body">Fetch ~1,488 public domain titles from Standard Ebooks to get started.</p>
+    <a href="/sync" class="btn btn--primary empty-state__cta">Sync catalog</a>
+  </div>
+  {% endif %}
+{% else %}
+
+{# ------------------------------------------------------------------ #}
+{# Book grid                                                            #}
+{# ------------------------------------------------------------------ #}
+<div class="book-grid" aria-label="Book catalog">
   {% for book in books %}
   <a href="/books/{{ book['slug'][1:] }}" class="book-card">
     {% if book['cover_url'] %}
-    <img src="{{ book['cover_url'] }}" alt="{{ book['title'] }}" class="book-card__cover">
+    <img src="{{ book['cover_url'] }}" alt="{{ book['title'] }}" class="book-card__cover"
+         onerror="this.style.display='none'">
     {% endif %}
     <h3 class="book-card__title">{{ book['title'] }}</h3>
     <p class="book-card__author">{{ book['author'] }}</p>
   </a>
   {% endfor %}
 </div>
+
+{# ------------------------------------------------------------------ #}
+{# Pagination controls — UI-SPEC: D-03 (24/page), Pagination section.  #}
+{# ceil division avoids the off-by-one when total is exactly divisible. #}
+{# ------------------------------------------------------------------ #}
+{% set total_pages = ((total + per_page - 1) // per_page) %}
+{% if total_pages > 1 %}
+<nav class="pagination" aria-label="Page navigation">
+  {# Previous button #}
+  {% if page > 1 %}
+  <button
+    class="pagination__btn"
+    hx-get="/books?page={{ page - 1 }}&sort={{ sort }}{% for s in selected_subjects %}&tags[]={{ s }}{% endfor %}{% if unread_only %}&unread_only=true{% endif %}"
+    hx-target="#book-grid-container"
+    hx-swap="innerHTML"
+    hx-push-url="true"
+    type="button">
+    Previous
+  </button>
+  {% else %}
+  <button class="pagination__btn pagination__btn--disabled" disabled type="button">
+    Previous
+  </button>
+  {% endif %}
+
+  {# Page indicator — muted, centered #}
+  <span class="pagination__indicator">Page {{ page }} of {{ total_pages }}</span>
+
+  {# Next button #}
+  {% if page < total_pages %}
+  <button
+    class="pagination__btn"
+    hx-get="/books?page={{ page + 1 }}&sort={{ sort }}{% for s in selected_subjects %}&tags[]={{ s }}{% endfor %}{% if unread_only %}&unread_only=true{% endif %}"
+    hx-target="#book-grid-container"
+    hx-swap="innerHTML"
+    hx-push-url="true"
+    type="button">
+    Next
+  </button>
+  {% else %}
+  <button class="pagination__btn pagination__btn--disabled" disabled type="button">
+    Next
+  </button>
+  {% endif %}
+</nav>
+{% endif %}
+
+{% endif %}

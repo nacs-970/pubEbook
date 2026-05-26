@@ -269,12 +269,18 @@ class TestUnreadOnly:
 
 @pytest.fixture
 def client_with_books(tmp_path, monkeypatch):
-    """TestClient with a seeded in-memory-like temp DB (persisted to tmp_path)."""
+    """TestClient with a seeded temp DB.
+
+    Uses monkeypatch.setenv before importing main so DATA_DIR resolves
+    to tmp_path.  Reloads config + main to pick up the new env var.
+    The reload is scoped to this fixture; monkeypatch restores the env
+    var after the test, and the next import of main sees the original value.
+    """
     monkeypatch.setenv("PUBEBOOK_DATA_DIR", str(tmp_path))
-    # Re-import to pick up the new DATA_DIR
+
     import importlib
-    import config
-    importlib.reload(config)
+    import config as config_mod
+    importlib.reload(config_mod)
 
     from sqlite_utils import Database
     db = Database(tmp_path / "pubebook.db")
@@ -304,8 +310,6 @@ def client_with_books(tmp_path, monkeypatch):
     )
     db.close()
 
-    # Import app after env is set
-    import importlib
     import main as main_mod
     importlib.reload(main_mod)
     app = main_mod.app
@@ -313,6 +317,12 @@ def client_with_books(tmp_path, monkeypatch):
     from fastapi.testclient import TestClient
     with TestClient(app, raise_server_exceptions=True) as client:
         yield client
+
+    # Restore: reload config back to original DATA_DIR after test completes
+    # so subsequent test files that import config get the un-patched value.
+    monkeypatch.delenv("PUBEBOOK_DATA_DIR", raising=False)
+    importlib.reload(config_mod)
+    importlib.reload(main_mod)
 
 
 def test_browse_route_200(client_with_books):

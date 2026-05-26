@@ -19,6 +19,14 @@ def test_books_page_shows_seeded_book(tmp_path, monkeypatch):
     # Point the app at a temp DB so tests don't pollute data/
     monkeypatch.setenv("PUBEBOOK_DATA_DIR", str(tmp_path))
 
+    # Reload config and main so DATA_DIR/DB_PATH pick up the patched env var.
+    # This is necessary when other test modules have already imported config.
+    import importlib
+    import config as config_mod
+    importlib.reload(config_mod)
+    import main as main_mod
+    importlib.reload(main_mod)
+
     from main import app
     from db.schema import init_schema
     import sqlite_utils
