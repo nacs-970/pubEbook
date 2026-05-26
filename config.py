@@ -37,5 +37,16 @@ SORT_COLUMN_MAP = {
     "title": "title",
 }
 
+# Sort direction per UI label intent:
+#   reading-ease DESC = highest Flesch score first = "Easiest to read"
+#   pub_date DESC = most recent first = "Newest"
+SORT_DIRECTION_MAP = {
+    "popularity": "ASC",
+    "reading-ease": "DESC",
+    "length": "ASC",
+    "pub_date": "DESC",
+    "title": "ASC",
+}
+
 # Books per page for paginated catalog listing.
 PER_PAGE = 24

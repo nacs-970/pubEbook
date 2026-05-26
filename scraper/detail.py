@@ -60,11 +60,16 @@ def parse_detail_page(html: str, slug: str) -> dict:
         m = re.search(r"reading ease of ([\d.]+)", ease_aside.get_text())
         reading_ease = float(m.group(1)) if m else None
 
-    # Subjects — anchor text inside ul.tags.
+    # Subjects — slug from href (/subjects/<slug>) inside ul.tags.
+    # Anchors have title-case text ("Fiction") but we store the URL slug
+    # ("fiction") so they match the chip filter params (tags[]=fiction).
     subjects: list[str] = []
     tags_ul = soup.find("ul", class_="tags")
     if tags_ul:
-        subjects = [a.get_text(strip=True) for a in tags_ul.find_all("a")]
+        for a in tags_ul.find_all("a"):
+            href = a.get("href", "")
+            if "/subjects/" in href:
+                subjects.append(href.split("/subjects/")[-1].strip("/"))
 
     return {
         "slug": slug,

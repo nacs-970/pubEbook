@@ -102,7 +102,8 @@ class TestSortAllowlist:
         from db.queries import get_books
         rows, _ = get_books(mem_db, tags=[], sort="reading-ease", page=1, per_page=10)
         scores = [r["reading_ease"] for r in rows]
-        assert scores == sorted(scores), f"Expected ascending reading_ease order, got {scores}"
+        # DESC: highest Flesch score first = "Easiest to read" (90.0, 50.0, 10.0)
+        assert scores == sorted(scores, reverse=True), f"Expected descending reading_ease order, got {scores}"
 
     def test_sort_length(self, mem_db):
         self._seed_sort_data(mem_db)
@@ -116,7 +117,8 @@ class TestSortAllowlist:
         from db.queries import get_books
         rows, _ = get_books(mem_db, tags=[], sort="pub_date", page=1, per_page=10)
         dates = [r["pub_date"] for r in rows]
-        assert dates == sorted(dates), f"Expected ascending pub_date order, got {dates}"
+        # DESC: newest first = "Newest" (2023-06-01, 2022-03-15, 2021-01-01)
+        assert dates == sorted(dates, reverse=True), f"Expected descending pub_date order, got {dates}"
 
     def test_sort_popularity(self, mem_db):
         """Popularity sort = insertion order (rowid ASC)."""

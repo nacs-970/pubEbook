@@ -14,7 +14,7 @@ Design decisions (per plan 01-02 + PATTERNS.md):
 """
 import asyncio
 import uuid
-from datetime import datetime
+from datetime import datetime, timezone
 
 from fastapi import APIRouter, BackgroundTasks, Request
 from fastapi.responses import HTMLResponse
@@ -45,7 +45,15 @@ async def start_sync(request: Request, background_tasks: BackgroundTasks) -> HTM
     queue: asyncio.Queue = asyncio.Queue()
     sync_queues[task_id] = queue
     db = request.app.state.db
-    background_tasks.add_task(run_catalog_sync, queue, db)
+
+    async def _sync_and_record() -> None:
+        await run_catalog_sync(queue, db)
+        db["settings"].upsert(
+            {"key": "last_synced_at", "value": datetime.now(timezone.utc).isoformat()},
+            pk="key",
+        )
+
+    background_tasks.add_task(_sync_and_record)
     # Return the partial that shows the live log (replaces the form's trigger area).
     return templates.TemplateResponse(
         request,

@@ -21,7 +21,7 @@ import math
 from sqlite_utils import Database
 from sqlite_utils.db import NotFoundError
 
-from config import VALID_SORT_VALUES, SORT_COLUMN_MAP
+from config import VALID_SORT_VALUES, SORT_COLUMN_MAP, SORT_DIRECTION_MAP
 
 
 def get_setting(db: Database, key: str, default: str | None = None) -> str | None:
@@ -80,6 +80,7 @@ def get_books(
     # ------------------------------------------------------------------
     validated_sort = sort if sort in VALID_SORT_VALUES else "popularity"
     sort_column = SORT_COLUMN_MAP[validated_sort]
+    sort_direction = SORT_DIRECTION_MAP[validated_sort]
 
     # ------------------------------------------------------------------
     # 2. Build parameterised WHERE clause fragments.
@@ -135,7 +136,7 @@ def get_books(
         FROM books b
         LEFT JOIN reading_history rh ON b.slug = rh.book_slug
         WHERE {where_clause}
-        ORDER BY b.{sort_column}
+        ORDER BY b.{sort_column} {sort_direction}
         LIMIT ? OFFSET ?
     """
     cursor = db.execute(data_sql, params + [per_page, offset])
