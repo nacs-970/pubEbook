@@ -11,8 +11,8 @@ See: .planning/PROJECT.md (updated 2026-05-26)
 
 Phase: 1 of 3 (Catalog Foundation)
 Plan: 0 of TBD in current phase
-Status: Ready to plan
-Last activity: 2026-05-26 — Roadmap created (3 phases, 14 requirements mapped)
+Status: Ready to plan (UI-SPEC approved)
+Last activity: 2026-05-26 — UI design contract created and verified (01-UI-SPEC.md)
 
 Progress: [░░░░░░░░░░] 0%
 
@@ -65,5 +65,5 @@ None yet.
 ## Session Continuity
 
 Last session: 2026-05-26
-Stopped at: Phase 1 context gathered; ready to run /gsd:plan-phase 1
-Resume file: .planning/phases/01-catalog-foundation/01-CONTEXT.md
+Stopped at: Phase 1 UI-SPEC approved; ready to run /gsd:plan-phase 1
+Resume file: .planning/phases/01-catalog-foundation/01-UI-SPEC.md

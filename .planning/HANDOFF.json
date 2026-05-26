@@ -10,23 +10,15 @@
   "status": "paused",
   "completed_tasks": [
     {"id": 1, "name": "discuss-phase 1 — context gathered", "status": "done", "commit": "see git log"},
-    {"id": 2, "name": "plan-phase 1 research — 01-RESEARCH.md written", "status": "done", "commit": "see git log"}
+    {"id": 2, "name": "plan-phase 1 research — 01-RESEARCH.md written", "status": "done", "commit": "see git log"},
+    {"id": 3, "name": "ui-phase 1 — 01-UI-SPEC.md approved", "status": "done", "commit": "docs(01): UI design contract for Phase 1 Catalog Foundation"}
   ],
   "remaining_tasks": [
-    {"id": 3, "name": "Run /gsd:ui-phase 1 to generate 01-UI-SPEC.md", "status": "not_started"},
     {"id": 4, "name": "Run /gsd:plan-phase 1 to create PLAN.md files", "status": "not_started"},
     {"id": 5, "name": "Execute Phase 1 plans", "status": "not_started"}
   ],
-  "blockers": [
-    {
-      "description": "UI-SPEC.md missing — plan-phase workflow gates on UI design contract for frontend phases",
-      "type": "human_action",
-      "workaround": "Use /gsd:plan-phase 1 --skip-ui to bypass (not recommended for a UI-heavy phase)"
-    }
-  ],
-  "human_actions_pending": [
-    {"action": "Run /gsd:ui-phase 1 to generate UI design contract", "context": "plan-phase step 5.6 blocked because no 01-UI-SPEC.md exists in phase dir", "blocking": true}
-  ],
+  "blockers": [],
+  "human_actions_pending": [],
   "decisions": [
     {"decision": "SE catalog is ~1,488 books, not ~600 as stated in prior docs", "rationale": "Live fetch confirmed: 31 pages × 48 books/page", "phase": "1"},
     {"decision": "FastAPI 0.136.3 has native SSE (fastapi.sse.EventSourceResponse) — no sse-starlette needed", "rationale": "Confirmed via imports on this machine", "phase": "1"},
@@ -35,6 +27,6 @@
     {"decision": "pretext (D-18) CDN scaffold only in Phase 1 base.html; actual API usage deferred to Phase 2", "rationale": "v0.0.7 is pre-1.0 browser-only; no Phase 1 use case for measurement API", "phase": "1"}
   ],
   "uncommitted_files": [],
-  "next_action": "Run /gsd:ui-phase 1 to generate the UI design contract, then /gsd:plan-phase 1",
-  "context_notes": "plan-phase 1 was started. Research complete and committed. Stopped at UI Design Contract Gate (step 5.6) — workflow requires UI-SPEC.md before planning because Phase 1 is heavily UI-focused. Walking Skeleton mode is active (MVP mode + first phase of new project). RESEARCH.md contains important corrections to prior docs (catalog count, subject count, schema approach)."
+  "next_action": "Run /gsd:plan-phase 1 to create PLAN.md files",
+  "context_notes": "plan-phase 1 was started. Research complete and committed. UI-SPEC approved 2026-05-26 (01-UI-SPEC.md). Walking Skeleton mode is active (MVP mode + first phase of new project). RESEARCH.md contains important corrections to prior docs (catalog count, subject count, schema approach)."
 }
