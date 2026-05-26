@@ -2,7 +2,7 @@
 Book catalog routes.
 
 GET /books        — full catalog listing with filter/sort/pagination (Plan 03)
-GET /books/{slug} — book detail stub (full hero is Plan 04)
+GET /books/{slug} — book detail hero page (Plan 04)
 
 HTMX integration:
   - HX-Request header present → return list_partial.html (grid + pagination only)
@@ -12,12 +12,14 @@ HTMX integration:
 Security:
   - sort validated against VALID_SORT_VALUES before reaching get_books()
   - tags[] and page are FastAPI-typed; values are bound parameters in queries.py
+  - slug lookup is parameterised (db["books"].get(pk)) — no SQL injection risk
 """
 from typing import Annotated
 
-from fastapi import APIRouter, Header, Query, Request
+from fastapi import APIRouter, Header, HTTPException, Query, Request
 from fastapi.responses import HTMLResponse
 from fastapi.templating import Jinja2Templates
+from sqlite_utils.db import NotFoundError
 
 from config import PER_PAGE, SE_SUBJECT_LABELS, SE_SUBJECTS, VALID_SORT_VALUES
 from db.queries import get_books
@@ -112,15 +114,25 @@ async def books_page(
 
 
 @router.get("/books/{slug:path}", response_class=HTMLResponse)
-async def book_detail(request: Request, slug: str):
-    """Book detail stub — full hero layout comes in Plan 04."""
+async def book_detail(request: Request, slug: str) -> HTMLResponse:
+    """Return the book detail hero page.
+
+    The slug in the URL does NOT include the leading slash that the DB uses
+    as primary key (e.g., URL is /books/ebooks/jane-austen/... → DB key is
+    /ebooks/jane-austen/...).  Prepend "/" before the lookup.
+
+    Security: db["books"].get() is parameterised — slug never reaches raw SQL.
+    Returns 404 when the slug is not found (T-01-08 mitigated).
+    """
     db = request.app.state.db
     try:
         book = db["books"].get(f"/{slug}")
-    except Exception:
-        book = None
+    except NotFoundError:
+        raise HTTPException(status_code=404, detail="Book not found")
+
+    subjects = list(db["subjects"].rows_where("book_slug = ?", [book["slug"]]))
     return templates.TemplateResponse(
         request,
-        "books/detail_stub.html",
-        {"book": book},
+        "books/detail.html",
+        {"book": book, "subjects": subjects},
     )
