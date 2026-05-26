@@ -26,8 +26,24 @@ from scraper.sync import run_catalog_sync
 router = APIRouter()
 templates = Jinja2Templates(directory="templates")
 
-# Maps task_id → asyncio.Queue; entries removed on sync completion.
-sync_queues: dict[str, asyncio.Queue] = {}
+
+class SyncLog:
+    """Append-only message log for one sync run.
+
+    Wraps asyncio.Queue interface so run_catalog_sync can call
+    await queue.put() unchanged. Maintains a replay buffer so
+    reconnected SSE clients catch up without missing messages.
+    """
+
+    def __init__(self) -> None:
+        self.log: list[str | None] = []  # None = done sentinel
+
+    async def put(self, item: str | None) -> None:
+        self.log.append(item)
+
+
+# Maps task_id → SyncLog; kept alive after completion for reconnect replay.
+sync_queues: dict[str, SyncLog] = {}
 
 
 @router.post("/sync/start", response_class=HTMLResponse)
@@ -41,8 +57,7 @@ async def start_sync(request: Request, background_tasks: BackgroundTasks) -> HTM
     button and the SSE log container bound to the new task_id.
     """
     task_id = str(uuid.uuid4())
-    # Queue created here — inside the running event loop.  Never at module level.
-    queue: asyncio.Queue = asyncio.Queue()
+    queue = SyncLog()
     sync_queues[task_id] = queue
     db = request.app.state.db
 
@@ -71,8 +86,8 @@ async def sync_stream(task_id: str):
 
     Uses raw_data= for HTML fragments to avoid JSON-quoting the strings.
     """
-    queue = sync_queues.get(task_id)
-    if not queue:
+    sync_log = sync_queues.get(task_id)
+    if sync_log is None:
         yield ServerSentEvent(
             raw_data="<p class='sync-log__line sync-log__line--error'>"
                      "[error] Sync session not found. Please try again.</p>",
@@ -80,19 +95,24 @@ async def sync_stream(task_id: str):
         )
         return
 
+    # Replay-safe: iterate the log by index so reconnecting clients catch up.
+    # New entries are appended by SyncLog.put(); None marks completion.
+    idx = 0
     while True:
-        msg = await queue.get()
-        if msg is None:
+        if idx < len(sync_log.log):
+            msg = sync_log.log[idx]
+            idx += 1
+            if msg is None:
+                yield ServerSentEvent(
+                    raw_data="<p class='sync-log__line'>Sync complete.</p>",
+                    event="log",
+                )
+                yield ServerSentEvent(raw_data="", event="sync-done")
+                return
+            ts = datetime.now().strftime("%H:%M:%S")
             yield ServerSentEvent(
-                raw_data="<p class='sync-log__line'>Sync complete.</p>",
+                raw_data=f"<p class='sync-log__line'>[{ts}] {msg}</p>",
                 event="log",
             )
-            yield ServerSentEvent(raw_data="", event="sync-done")
-            sync_queues.pop(task_id, None)
-            break
-
-        ts = datetime.now().strftime("%H:%M:%S")
-        yield ServerSentEvent(
-            raw_data=f"<p class='sync-log__line'>[{ts}] {msg}</p>",
-            event="log",
-        )
+        else:
+            await asyncio.sleep(0.1)

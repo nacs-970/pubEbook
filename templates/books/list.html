@@ -3,71 +3,9 @@
 {% block content %}
 <h1 class="page-heading">Catalog</h1>
 
-{# -----------------------------------------------------------------------
-   Filter + Sort controls (persistent — not inside the HTMX swap target)
-   Chip clicks and sort changes swap only #book-grid-container via HTMX.
-   hx-push-url="true" keeps the browser URL in sync with filter state.
-   ----------------------------------------------------------------------- #}
-
-{# Hide read books toggle — CAT-04 (above chip row, left side) #}
-<div class="hide-read-toggle">
-  <label class="hide-read-toggle__label">
-    <input
-      type="checkbox"
-      class="hide-read-toggle__checkbox"
-      {% if unread_only %}checked{% endif %}
-      hx-get="/books?{% for s in selected_subjects %}tags[]={{ s }}&{% endfor %}sort={{ sort }}&page=1&unread_only={{ 'false' if unread_only else 'true' }}"
-      hx-target="#book-grid-container"
-      hx-swap="innerHTML"
-      hx-push-url="true"
-      hx-trigger="change">
-    Hide read books
-  </label>
-</div>
-
-{# Subject chip row — D-10, D-11, D-12, D-13 #}
-<div class="browse-controls">
-  <div id="subject-chips" class="subject-chips" aria-label="Filter by subject" role="group">
-    {% for subject in all_subjects %}
-    {# selected_toggle returns the new selection with this chip toggled #}
-    {% set toggled = selected_toggle(subject, selected_subjects) %}
-    <button
-      class="chip{% if subject in selected_subjects %} chip--active{% endif %}"
-      hx-get="/books?{% for s in toggled %}tags[]={{ s }}&{% endfor %}sort={{ sort }}&page=1"
-      hx-target="#book-grid-container"
-      hx-swap="innerHTML"
-      hx-push-url="true"
-      aria-pressed="{{ 'true' if subject in selected_subjects else 'false' }}"
-      type="button">
-      {{ subject_label(subject) }}
-    </button>
-    {% endfor %}
-  </div>
-
-  {# Sort dropdown — D-04 (CAT-03); fires on change, swaps grid partial #}
-  <div class="sort-control">
-    <label for="sort-select" class="sort-control__label">Sort:</label>
-    <select
-      id="sort-select"
-      class="sort-control__select"
-      name="sort"
-      hx-get="/books?{% for s in selected_subjects %}tags[]={{ s }}&{% endfor %}page=1"
-      hx-target="#book-grid-container"
-      hx-swap="innerHTML"
-      hx-push-url="true"
-      hx-trigger="change"
-      hx-include="this">
-      <option value="popularity"{% if sort == "popularity" %} selected{% endif %}>Curated</option>
-      <option value="reading-ease"{% if sort == "reading-ease" %} selected{% endif %}>Easiest to read</option>
-      <option value="length"{% if sort == "length" %} selected{% endif %}>Shortest first</option>
-      <option value="pub_date"{% if sort == "pub_date" %} selected{% endif %}>Newest</option>
-      <option value="title"{% if sort == "title" %} selected{% endif %}>A &#x2192; Z</option>
-    </select>
-  </div>
-</div>
-
-{# Book grid container — HTMX swap target for chip/sort/page interactions #}
-<div id="book-grid-container">
+{# Browse controls + grid — all inside one swap target so chip clicks
+   re-render the chip row with updated selection state. #}
+<div id="browse-content">
   {% include "books/list_partial.html" %}
 </div>
 

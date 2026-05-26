@@ -94,6 +94,10 @@ async def books_page(
         per_page=PER_PAGE,
         unread_only=unread_only,
     )
+    for book in books:
+        url = book.get("cover_url")
+        if url and not url.startswith("http"):
+            book["cover_url"] = f"https://standardebooks.org{url}"
 
     context = {
         "books": books,
@@ -126,9 +130,13 @@ async def book_detail(request: Request, slug: str) -> HTMLResponse:
     """
     db = request.app.state.db
     try:
-        book = db["books"].get(f"/{slug}")
+        book = dict(db["books"].get(f"/{slug}"))
     except NotFoundError:
         raise HTTPException(status_code=404, detail="Book not found")
+
+    url = book.get("cover_url")
+    if url and not url.startswith("http"):
+        book["cover_url"] = f"https://standardebooks.org{url}"
 
     subjects = list(db["subjects"].rows_where("book_slug = ?", [book["slug"]]))
     return templates.TemplateResponse(

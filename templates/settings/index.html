@@ -21,7 +21,8 @@
     hx-swap="innerHTML"
     hx-select="#settings-form-area">
 
-    <div id="settings-form-area">
+    <div id="settings-form-area"
+         hx-on::after-swap="setTimeout(function(){var el=document.getElementById('save-confirm');if(el)el.remove();},3000)">
       <div class="settings-form__field">
         <label for="auto-sync-days" class="settings-form__label">
           Auto-sync every N days
@@ -40,9 +41,7 @@
       <div class="settings-form__actions">
         <button type="submit" class="btn btn--primary">Save interval</button>
         {% if saved %}
-        <span class="settings-confirm"
-              id="save-confirm"
-              hx-on:htmx:after-swap="setTimeout(()=>this.remove(),3000)">Saved.</span>
+        <span class="settings-confirm" id="save-confirm">Saved.</span>
         {% else %}
         <span id="save-confirm"></span>
         {% endif %}

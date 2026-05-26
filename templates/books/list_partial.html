@@ -1,24 +1,80 @@
 {# -----------------------------------------------------------------------
-   list_partial.html — HTMX swap target for grid + pagination.
+   list_partial.html — full browse area: controls + grid + pagination.
 
-   This template is included by list.html on full-page loads and returned
-   directly when the HX-Request header is present (chip/sort/page clicks).
+   Returned when HX-Request header is present; included by list.html on
+   full-page loads.  hx-target="#browse-content" on all interactions so
+   the chip row is always re-rendered with the current selection state.
 
    Context variables (all provided by routes/books.py):
-     books            — list of book dicts for the current page
-     total            — total matching books (before pagination)
-     page             — current 1-based page number
-     per_page         — books per page (24)
-     sort             — validated URL sort value
+     books             — list of book dicts for the current page
+     total             — total matching books (before pagination)
+     page              — current 1-based page number
+     per_page          — books per page (24)
+     sort              — validated URL sort value
      selected_subjects — list of active subject slug filters
-     unread_only      — bool
-
-   UI-SPEC: Pagination spec, Copywriting Contract.
+     unread_only       — bool
+     all_subjects      — full list of 19 SE subject slugs
    ----------------------------------------------------------------------- #}
 
+{# Hide read books toggle — CAT-04 #}
+<div class="hide-read-toggle">
+  <label class="hide-read-toggle__label">
+    <input
+      type="checkbox"
+      class="hide-read-toggle__checkbox"
+      {% if unread_only %}checked{% endif %}
+      hx-get="/books?{% for s in selected_subjects %}tags[]={{ s }}&{% endfor %}sort={{ sort }}&page=1&unread_only={{ 'false' if unread_only else 'true' }}"
+      hx-target="#browse-content"
+      hx-swap="innerHTML"
+      hx-push-url="true"
+      hx-trigger="change">
+    Hide read books
+  </label>
+</div>
+
+{# Subject chip row + sort dropdown #}
+<div class="browse-controls">
+  <div id="subject-chips" class="subject-chips" aria-label="Filter by subject" role="group">
+    {% for subject in all_subjects %}
+    {% set toggled = selected_toggle(subject, selected_subjects) %}
+    <button
+      class="chip{% if subject in selected_subjects %} chip--active{% endif %}"
+      hx-get="/books?{% for s in toggled %}tags[]={{ s }}&{% endfor %}sort={{ sort }}&page=1"
+      hx-target="#browse-content"
+      hx-swap="innerHTML"
+      hx-push-url="true"
+      aria-pressed="{{ 'true' if subject in selected_subjects else 'false' }}"
+      type="button">
+      {{ subject_label(subject) }}
+    </button>
+    {% endfor %}
+  </div>
+
+  <div class="sort-control">
+    <label for="sort-select" class="sort-control__label">Sort:</label>
+    <select
+      id="sort-select"
+      class="sort-control__select"
+      name="sort"
+      hx-get="/books?{% for s in selected_subjects %}tags[]={{ s }}&{% endfor %}page=1"
+      hx-target="#browse-content"
+      hx-swap="innerHTML"
+      hx-push-url="true"
+      hx-trigger="change"
+      hx-include="this">
+      <option value="popularity"{% if sort == "popularity" %} selected{% endif %}>Curated</option>
+      <option value="reading-ease"{% if sort == "reading-ease" %} selected{% endif %}>Easiest to read</option>
+      <option value="length"{% if sort == "length" %} selected{% endif %}>Shortest first</option>
+      <option value="pub_date"{% if sort == "pub_date" %} selected{% endif %}>Newest</option>
+      <option value="title"{% if sort == "title" %} selected{% endif %}>A &#x2192; Z</option>
+    </select>
+  </div>
+</div>
+
 {# ------------------------------------------------------------------ #}
-{# Zero-match empty state — shown when a filter yields no books        #}
+{# Zero-match empty state                                               #}
 {# ------------------------------------------------------------------ #}
+<div id="book-grid-container">
 {% if books | length == 0 %}
   {% if unread_only %}
   <div class="empty-state" role="status" aria-live="polite">
@@ -56,49 +112,42 @@
 </div>
 
 {# ------------------------------------------------------------------ #}
-{# Pagination controls — UI-SPEC: D-03 (24/page), Pagination section.  #}
-{# ceil division avoids the off-by-one when total is exactly divisible. #}
+{# Pagination controls                                                  #}
 {# ------------------------------------------------------------------ #}
 {% set total_pages = ((total + per_page - 1) // per_page) %}
 {% if total_pages > 1 %}
 <nav class="pagination" aria-label="Page navigation">
-  {# Previous button #}
   {% if page > 1 %}
   <button
     class="pagination__btn"
     hx-get="/books?page={{ page - 1 }}&sort={{ sort }}{% for s in selected_subjects %}&tags[]={{ s }}{% endfor %}{% if unread_only %}&unread_only=true{% endif %}"
-    hx-target="#book-grid-container"
+    hx-target="#browse-content"
     hx-swap="innerHTML"
     hx-push-url="true"
     type="button">
     Previous
   </button>
   {% else %}
-  <button class="pagination__btn pagination__btn--disabled" disabled type="button">
-    Previous
-  </button>
+  <button class="pagination__btn pagination__btn--disabled" disabled type="button">Previous</button>
   {% endif %}
 
-  {# Page indicator — muted, centered #}
   <span class="pagination__indicator">Page {{ page }} of {{ total_pages }}</span>
 
-  {# Next button #}
   {% if page < total_pages %}
   <button
     class="pagination__btn"
     hx-get="/books?page={{ page + 1 }}&sort={{ sort }}{% for s in selected_subjects %}&tags[]={{ s }}{% endfor %}{% if unread_only %}&unread_only=true{% endif %}"
-    hx-target="#book-grid-container"
+    hx-target="#browse-content"
     hx-swap="innerHTML"
     hx-push-url="true"
     type="button">
     Next
   </button>
   {% else %}
-  <button class="pagination__btn pagination__btn--disabled" disabled type="button">
-    Next
-  </button>
+  <button class="pagination__btn pagination__btn--disabled" disabled type="button">Next</button>
   {% endif %}
 </nav>
 {% endif %}
 
 {% endif %}
+</div>{# /#book-grid-container #}

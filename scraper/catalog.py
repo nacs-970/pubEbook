@@ -56,7 +56,8 @@ def parse_listing_page(html: str) -> list[dict]:
             author = name_tag.get_text(strip=True) if name_tag else None
 
         cover_img = book_el.find("img", attrs={"property": "schema:image"})
-        cover_url = cover_img.get("src") if cover_img else None
+        src = cover_img.get("src") if cover_img else None
+        cover_url = f"{SE_BASE}{src}" if src and src.startswith("/") else src
 
         books.append(
             {"slug": slug, "title": title, "author": author, "cover_url": cover_url}
