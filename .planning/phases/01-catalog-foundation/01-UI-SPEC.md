@@ -1,7 +1,7 @@
 ---
 phase: 1
 slug: catalog-foundation
-status: draft
+status: approved
 shadcn_initialized: false
 preset: none
 created: 2026-05-26
@@ -219,7 +219,7 @@ Minimal form. Scope: auto-sync interval only.
 | Heading | "Settings" — Heading 20px semibold serif |
 | Label | "Auto-sync every N days" — Label 14px sans-serif |
 | Input | Number input, min=1, max=365, width 80px |
-| Submit button | Label "Save" |
+| Submit button | Label "Save interval" |
 | Confirmation (on save) | Inline text below form: "Saved." — Label 14px sans-serif, `#6B6560`, disappears after 3 seconds via HTMX swap |
 
 ---
@@ -248,7 +248,7 @@ Minimal form. Scope: auto-sync interval only.
 | Pagination next | "Next" |
 | Pagination indicator | "Page {N} of {M}" |
 | Settings heading | "Settings" |
-| Settings save button | "Save" |
+| Settings save button | "Save interval" |
 | Settings save confirmation | "Saved." |
 | SE external link label | "View on Standard Ebooks →" |
 | Nav home link | "pubEbook" |
@@ -272,7 +272,7 @@ Every interactive element must implement these states before shipping:
 | "Read — Coming soon" button | disabled, cursor not-allowed (no other states) |
 | Pagination Previous/Next | default, hover, focus-visible, disabled (at boundary) |
 | Settings number input | default, hover, focus-visible |
-| Settings "Save" button | default, hover, focus-visible |
+| Settings "Save interval" button | default, hover, focus-visible |
 | SE external link | default, hover (underline + color `#1E3A5F`) |
 
 ---
@@ -339,11 +339,11 @@ No component registries used. All UI is plain CSS, Jinja2 templates, and HTMX at
 
 ## Checker Sign-Off
 
-- [ ] Dimension 1 Copywriting: PASS
-- [ ] Dimension 2 Visuals: PASS
-- [ ] Dimension 3 Color: PASS
-- [ ] Dimension 4 Typography: PASS
-- [ ] Dimension 5 Spacing: PASS
-- [ ] Dimension 6 Registry Safety: PASS
+- [x] Dimension 1 Copywriting: PASS
+- [x] Dimension 2 Visuals: FLAG (non-blocking — browse page focal point prose absent but inferrable from card spec)
+- [x] Dimension 3 Color: PASS
+- [x] Dimension 4 Typography: PASS
+- [x] Dimension 5 Spacing: FLAG (non-blocking — chip padding 12px not in declared scale; is multiple of 4)
+- [x] Dimension 6 Registry Safety: PASS
 
-**Approval:** pending
+**Approval:** approved 2026-05-26
