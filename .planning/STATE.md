@@ -2,10 +2,10 @@
 gsd_state_version: 1.0
 milestone: v1.0
 milestone_name: milestone
-status: verifying
-stopped_at: "Phase 1 all 4 plans executed — awaiting verification"
+status: human_needed
+stopped_at: "Phase 1 verified 6/6 automated — 5 browser-level behaviors need live pass"
 last_updated: "2026-05-27T00:00:00.000Z"
-last_activity: 2026-05-27 -- Phase 1 all waves complete (42 tests passing)
+last_activity: 2026-05-27 -- Phase 1 verification complete (6/6 VERIFIED, 42 tests pass, browser pass pending)
 progress:
   total_phases: 3
   completed_phases: 0
@@ -25,10 +25,10 @@ See: .planning/PROJECT.md (updated 2026-05-26)
 
 ## Current Position
 
-Phase: 1 (catalog-foundation) — VERIFYING
+Phase: 1 (catalog-foundation) — HUMAN_NEEDED
 Plan: 4 of 4 (all plans complete)
-Status: Verification in progress
-Last activity: 2026-05-27 -- Phase 1 all waves executed (42 tests passing)
+Status: 6/6 automated truths VERIFIED — 5 browser-level behaviors need live pass before marking complete
+Last activity: 2026-05-27 -- Phase 1 verification complete (42 tests pass, see 01-VERIFICATION.md)
 
 Progress: [███░░░░░░░] 33%
 
@@ -82,5 +82,5 @@ None yet.
 ## Session Continuity
 
 Last session: 2026-05-27
-Stopped at: Phase 1 all plans executed, verification running
-Resume file: .planning/phases/01-catalog-foundation/01-VERIFICATION.md (pending)
+Stopped at: Phase 1 verified — awaiting browser pass (see 01-VERIFICATION.md human_verification section)
+Resume file: .planning/phases/01-catalog-foundation/VERIFICATION.md
