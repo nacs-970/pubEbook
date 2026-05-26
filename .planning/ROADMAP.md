@@ -41,15 +41,15 @@ Plans:
 
 **Wave 2** *(blocked on Wave 1 completion)*
 
-- [ ] 01-02-PLAN.md — Full catalog sync (UI button + CLI), live SSE log, resume; data-quality checkpoint
+- [x] 01-02-PLAN.md — Full catalog sync (UI button + CLI), live SSE log, resume; data-quality checkpoint
 
 **Wave 3** *(blocked on Wave 2 completion)*
 
-- [ ] 01-03-PLAN.md — Browse: 19 subject chips (AND multi-select), sort dropdown, 24/page pagination
+- [x] 01-03-PLAN.md — Browse: 19 subject chips (AND multi-select), sort dropdown, 24/page pagination
 
 **Wave 4** *(blocked on Wave 3 completion)*
 
-- [ ] 01-04-PLAN.md — Detail hero page, hide-read toggle, settings + auto-sync startup check
+- [x] 01-04-PLAN.md — Detail hero page, hide-read toggle, settings + auto-sync startup check
 
 **UI hint**: yes
 
@@ -93,6 +93,6 @@ Phases execute in numeric order: 1 → 2 → 3
 
 | Phase | Plans Complete | Status | Completed |
 |-------|----------------|--------|-----------|
-| 1. Catalog Foundation | 1/4 | In Progress|  |
+| 1. Catalog Foundation | 4/4 | Verifying | 2026-05-27 |
 | 2. Reading Loop | 0/TBD | Not started | - |
 | 3. Recommendations | 0/TBD | Not started | - |
