@@ -11,13 +11,15 @@ All routes access the DB via ``request.app.state.db``.
 """
 from contextlib import asynccontextmanager
 
-from fastapi import FastAPI
-from fastapi.responses import RedirectResponse
+from fastapi import FastAPI, Request
+from fastapi.responses import HTMLResponse, RedirectResponse
 from fastapi.staticfiles import StaticFiles
+from fastapi.templating import Jinja2Templates
 
 from config import DATA_DIR, DB_PATH
 from db.schema import init_schema
 from routes.books import router as books_router
+from routes.sync import router as sync_router
 
 
 def get_db():
@@ -49,10 +51,19 @@ app.mount(
     name="static",
 )
 
+templates = Jinja2Templates(directory="templates")
+
 app.include_router(books_router)
+app.include_router(sync_router)
 
 
 @app.get("/")
 async def root():
     """Redirect root to the book catalog."""
     return RedirectResponse(url="/books")
+
+
+@app.get("/sync", response_class=HTMLResponse)
+async def sync_page(request: Request):
+    """Render the catalog sync page (trigger button + live log area)."""
+    return templates.TemplateResponse(request, "sync/log.html", {})

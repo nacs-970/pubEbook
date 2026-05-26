@@ -1,0 +1,49 @@
+{% extends "base.html" %}
+
+{% block content %}
+<h1 class="page-heading">Sync Catalog</h1>
+
+<p class="sync-intro">
+  Fetch all ~1,488 public domain titles from Standard Ebooks into your local library.
+  The sync resumes automatically from the last successful book if interrupted.
+</p>
+
+<!--
+  Trigger area: POST /sync/start replaces this entire div (hx-swap="outerHTML").
+  The response is log_partial.html — it contains the disabled button and the SSE
+  log container with sse-connect, sse-swap="log", sse-close="sync-done" wired to
+  the new task_id.
+
+  SSE attributes used in the response partial:
+    hx-ext="sse"
+    sse-connect="/sync/stream/{task_id}"
+    sse-swap="log"
+    hx-swap="beforeend"
+    sse-close="sync-done"
+-->
+<div id="sync-trigger-area">
+  <form hx-post="/sync/start"
+        hx-target="#sync-trigger-area"
+        hx-swap="outerHTML">
+    <button type="submit" class="btn btn--primary">
+      Sync catalog
+    </button>
+  </form>
+
+  <!--
+    Log container — initially empty; populated when POST /sync/start succeeds.
+    The actual SSE connection (sse-connect="/sync/stream/{task_id}") is set
+    by the log_partial.html response from POST /sync/start after the task_id
+    is assigned.  This placeholder element is replaced via outerHTML swap.
+  -->
+  <div id="sync-log"
+       class="sync-log"
+       hx-ext="sse"
+       sse-connect=""
+       sse-swap="log"
+       hx-swap="beforeend"
+       sse-close="sync-done"
+       style="display:none;">
+  </div>
+</div>
+{% endblock %}

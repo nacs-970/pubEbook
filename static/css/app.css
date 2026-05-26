@@ -46,6 +46,18 @@ img {
   color: #1A1A1A;
 }
 
+.site-nav__link {
+  font-family: system-ui, -apple-system, sans-serif;
+  font-size: 0.875rem;
+  color: #1A1916;
+  margin-left: 16px;
+}
+
+.site-nav__link:hover {
+  text-decoration: underline;
+  color: #1E3A5F;
+}
+
 /* ============================================================
    Site Main
    ============================================================ */
@@ -127,4 +139,95 @@ img {
   color: #6B6157;
   padding: 0 12px 12px;
   line-height: 1.4;
+}
+
+/* ============================================================
+   Sync page — introductory prose
+   ============================================================ */
+.sync-intro {
+  font-size: 1rem;
+  line-height: 1.5;
+  color: #1A1916;
+  margin-bottom: 24px;
+  max-width: 640px;
+}
+
+/* ============================================================
+   Button — base + variants
+   ============================================================ */
+.btn {
+  display: inline-block;
+  padding: 8px 16px;
+  font-family: system-ui, -apple-system, sans-serif;
+  font-size: 0.875rem;
+  font-weight: 400;
+  border-radius: 4px;
+  border: 1px solid transparent;
+  cursor: pointer;
+  transition: background-color 0.15s ease, opacity 0.15s ease;
+}
+
+.btn--primary {
+  background-color: #1E3A5F;
+  color: #FFFFFF;
+  border-color: #1E3A5F;
+}
+
+.btn--primary:hover {
+  background-color: #162d4a;
+  border-color: #162d4a;
+}
+
+.btn--primary:focus-visible {
+  outline: 2px solid #1E3A5F;
+  outline-offset: 2px;
+}
+
+.btn--disabled,
+.btn[disabled] {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+/* ============================================================
+   Live Sync Log (D-06, UI-SPEC)
+   Background: #1A1916 (terminal-dark), text: #FAF7F2 (inverted)
+   Max-height: 320px with auto-scroll.
+   Pulsing border (#1E3A5F) while active — removed on sync-done.
+   ============================================================ */
+@keyframes sync-pulse {
+  0%   { border-color: #1E3A5F; }
+  50%  { border-color: transparent; }
+  100% { border-color: #1E3A5F; }
+}
+
+.sync-log {
+  margin-top: 16px;
+  background-color: #1A1916;
+  color: #FAF7F2;
+  padding: 16px;
+  border-radius: 4px;
+  max-height: 320px;
+  overflow-y: auto;
+  font-family: system-ui, -apple-system, sans-serif;
+  font-size: 0.875rem;
+  line-height: 1.4;
+  border: 2px solid transparent;
+}
+
+/* Pulse animation active while sync is running */
+.sync-log--active {
+  animation: sync-pulse 1s ease-in-out infinite;
+}
+
+/* Individual log lines */
+.sync-log__line {
+  display: block;
+  margin: 0;
+  padding: 1px 0;
+}
+
+/* Error lines — soft red on dark background */
+.sync-log__line--error {
+  color: #FCA5A5;
 }
