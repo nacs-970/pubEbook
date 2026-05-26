@@ -20,7 +20,12 @@
 {# Zero-match empty state — shown when a filter yields no books        #}
 {# ------------------------------------------------------------------ #}
 {% if books | length == 0 %}
-  {% if selected_subjects | length > 0 %}
+  {% if unread_only %}
+  <div class="empty-state" role="status" aria-live="polite">
+    <p class="empty-state__heading">You've read all books that match the current filters.</p>
+    <p class="empty-state__body">Clear the "Hide read books" filter or browse all subjects.</p>
+  </div>
+  {% elif selected_subjects | length > 0 %}
   <div class="empty-state" role="status" aria-live="polite">
     <p class="empty-state__heading">No books match the selected subjects.</p>
     <p class="empty-state__body">Try clearing some filters or select different subject categories.</p>

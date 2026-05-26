@@ -9,6 +9,22 @@
    hx-push-url="true" keeps the browser URL in sync with filter state.
    ----------------------------------------------------------------------- #}
 
+{# Hide read books toggle — CAT-04 (above chip row, left side) #}
+<div class="hide-read-toggle">
+  <label class="hide-read-toggle__label">
+    <input
+      type="checkbox"
+      class="hide-read-toggle__checkbox"
+      {% if unread_only %}checked{% endif %}
+      hx-get="/books?{% for s in selected_subjects %}tags[]={{ s }}&{% endfor %}sort={{ sort }}&page=1&unread_only={{ 'false' if unread_only else 'true' }}"
+      hx-target="#book-grid-container"
+      hx-swap="innerHTML"
+      hx-push-url="true"
+      hx-trigger="change">
+    Hide read books
+  </label>
+</div>
+
 {# Subject chip row — D-10, D-11, D-12, D-13 #}
 <div class="browse-controls">
   <div id="subject-chips" class="subject-chips" aria-label="Filter by subject" role="group">

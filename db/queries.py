@@ -4,6 +4,10 @@ Reusable database query functions.
 get_books() is the primary browse query: AND-subject filter, sort allowlist,
 pagination, and optional unread-only toggle.
 
+get_setting(db, key, default) — reads a value from the key/value settings table.
+book_count(db) — returns the number of rows in the books table (used by
+    the auto-sync startup check to skip sync on an empty DB, D-08).
+
 Security note:
   - sort param validated against VALID_SORT_VALUES (URL alphabet) then translated
     via SORT_COLUMN_MAP to the SQL column name.  Only the mapped column name is
@@ -15,8 +19,33 @@ lines 149-194 for the design rationale.
 """
 import math
 from sqlite_utils import Database
+from sqlite_utils.db import NotFoundError
 
 from config import VALID_SORT_VALUES, SORT_COLUMN_MAP
+
+
+def get_setting(db: Database, key: str, default: str | None = None) -> str | None:
+    """Return the value for a settings key, or default if not found.
+
+    Args:
+        db:      open sqlite-utils Database handle
+        key:     settings key (e.g. "auto_sync_days")
+        default: value to return when the key does not exist
+    """
+    try:
+        row = db["settings"].get(key)
+        return row["value"]
+    except NotFoundError:
+        return default
+
+
+def book_count(db: Database) -> int:
+    """Return the number of books in the books table.
+
+    Used by the auto-sync startup check (D-08): if count is 0, skip sync.
+    """
+    result = db.execute("SELECT COUNT(*) FROM books").fetchone()
+    return result[0] if result else 0
 
 
 def get_books(

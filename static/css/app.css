@@ -431,3 +431,275 @@ img {
 .empty-state__cta {
   display: inline-block;
 }
+
+/* ============================================================
+   Hide Read Toggle — CAT-04 (above chip row)
+   ============================================================ */
+.hide-read-toggle {
+  margin-bottom: 12px;
+}
+
+.hide-read-toggle__label {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font-family: system-ui, -apple-system, sans-serif;
+  font-size: 0.875rem;   /* 14px Label */
+  font-weight: 400;
+  color: #1A1916;
+  cursor: pointer;
+  user-select: none;
+}
+
+.hide-read-toggle__checkbox {
+  width: 16px;
+  height: 16px;
+  accent-color: #1E3A5F;
+  cursor: pointer;
+}
+
+.hide-read-toggle__checkbox:focus-visible {
+  outline: 2px solid #1E3A5F;
+  outline-offset: 2px;
+}
+
+/* ============================================================
+   Book Detail Hero — D-14, D-15, D-16, D-17 (CAT-05)
+   ============================================================ */
+
+.book-detail {
+  max-width: 900px;
+}
+
+/* Hero row: cover left + metadata right, 48px gap (2xl) */
+.book-detail__hero {
+  display: flex;
+  flex-direction: row;
+  gap: 48px;
+  align-items: flex-start;
+}
+
+/* Stack on mobile */
+@media (max-width: 639px) {
+  .book-detail__hero {
+    flex-direction: column;
+    gap: 24px;
+  }
+}
+
+/* Cover image — max-width 280px, editorial shadow */
+.book-detail__cover-wrap {
+  flex-shrink: 0;
+}
+
+.book-detail__cover {
+  display: block;
+  width: 100%;
+  max-width: 280px;
+  border-radius: 4px;
+  box-shadow: 0 4px 16px rgba(26, 25, 22, 0.15);
+}
+
+.book-detail__cover--placeholder {
+  max-width: 280px;
+  width: 180px;
+  height: 260px;
+  background-color: #F0EBE3;
+  border: 1px solid #E5DFD3;
+  border-radius: 4px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+/* Metadata column */
+.book-detail__meta {
+  flex: 1 1 auto;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+/* Title — Display 28px semibold serif */
+.book-detail__title {
+  font-family: 'Iowan Old Style', 'Palatino Linotype', Georgia, serif;
+  font-size: 1.75rem;   /* 28px */
+  font-weight: 600;
+  line-height: 1.2;
+  color: #1A1916;
+}
+
+/* Author — 20px regular serif, muted */
+.book-detail__author {
+  font-family: 'Iowan Old Style', 'Palatino Linotype', Georgia, serif;
+  font-size: 1.25rem;   /* 20px */
+  font-weight: 400;
+  line-height: 1.2;
+  color: #6B6560;
+}
+
+/* Full long description — Body 16px serif */
+.book-detail__description {
+  font-family: 'Iowan Old Style', 'Palatino Linotype', Georgia, serif;
+  font-size: 1rem;     /* 16px */
+  font-weight: 400;
+  line-height: 1.5;
+  color: #1A1916;
+}
+
+/* Metadata stat rows — definition list */
+.book-detail__stats {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.book-detail__stat {
+  display: flex;
+  flex-direction: row;
+  gap: 8px;
+  align-items: baseline;
+}
+
+/* Label — 14px sans-serif muted */
+.book-detail__stat-label {
+  font-family: system-ui, -apple-system, sans-serif;
+  font-size: 0.875rem;
+  font-weight: 400;
+  color: #6B6560;
+  white-space: nowrap;
+}
+
+/* Value — 14px sans-serif primary */
+.book-detail__stat-value {
+  font-family: system-ui, -apple-system, sans-serif;
+  font-size: 0.875rem;
+  font-weight: 400;
+  color: #1A1916;
+}
+
+/* Subject chips — same .chip component, but anchors not buttons */
+.book-detail__subjects {
+  display: flex;
+  flex-direction: row;
+  flex-wrap: wrap;
+  gap: 4px;
+}
+
+/* Chip used as <a> on detail page — inherit chip styles, add hover underline accent */
+a.chip {
+  text-decoration: none;
+}
+
+a.chip:hover {
+  text-decoration: underline;
+  text-decoration-color: #1E3A5F;
+  background-color: #F0EBE3;
+  border-color: #C9C0B3;
+}
+
+a.chip:focus-visible {
+  outline: 2px solid #1E3A5F;
+  outline-offset: 2px;
+}
+
+/* SE external link — accent hover underline */
+.book-detail__se-link {
+  margin-top: 4px;
+}
+
+.book-detail__se-anchor {
+  font-family: system-ui, -apple-system, sans-serif;
+  font-size: 0.875rem;  /* 14px Label */
+  font-weight: 400;
+  color: #1E3A5F;
+  text-decoration: none;
+}
+
+.book-detail__se-anchor:hover {
+  text-decoration: underline;
+  text-decoration-color: #1E3A5F;
+}
+
+.book-detail__se-anchor:focus-visible {
+  outline: 2px solid #1E3A5F;
+  outline-offset: 2px;
+}
+
+/* Disabled Read CTA (D-15) — span not a link, no hover */
+.book-detail__read-btn {
+  display: inline-block;
+  cursor: not-allowed;
+  opacity: 0.5;
+  pointer-events: none;
+}
+
+/* ============================================================
+   Settings Page — D-09, UI-SPEC Settings Page
+   ============================================================ */
+.settings-page {
+  max-width: 480px;
+}
+
+.settings-page__heading {
+  font-family: 'Iowan Old Style', 'Palatino Linotype', Georgia, serif;
+  font-size: 1.25rem;   /* 20px Heading */
+  font-weight: 600;
+  color: #1A1916;
+  margin-bottom: 24px;
+}
+
+.settings-form {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.settings-form__field {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.settings-form__label {
+  font-family: system-ui, -apple-system, sans-serif;
+  font-size: 0.875rem;   /* 14px Label */
+  font-weight: 400;
+  color: #1A1916;
+}
+
+.settings-form__input {
+  width: 80px;
+  font-family: system-ui, -apple-system, sans-serif;
+  font-size: 0.875rem;
+  color: #1A1916;
+  background-color: #FFFFFF;
+  border: 1px solid #E5DFD3;
+  border-radius: 4px;
+  padding: 6px 8px;
+  transition: border-color 0.12s ease;
+}
+
+.settings-form__input:hover {
+  border-color: #C9C0B3;
+}
+
+.settings-form__input:focus-visible {
+  outline: 2px solid #1E3A5F;
+  outline-offset: 2px;
+}
+
+.settings-form__actions {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+}
+
+/* Settings confirmation — muted "Saved." message */
+.settings-confirm {
+  font-family: system-ui, -apple-system, sans-serif;
+  font-size: 0.875rem;  /* 14px Label */
+  font-weight: 400;
+  color: #6B6560;
+}

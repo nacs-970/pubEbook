@@ -1,0 +1,54 @@
+{% extends "base.html" %}
+
+{% block content %}
+{# -----------------------------------------------------------------------
+   Settings page — D-09, UI-SPEC Settings Page
+   Heading: "Settings" (20px semibold serif)
+   Field: "Auto-sync every N days", number input min=1 max=365 width=80px
+   Submit: "Save interval"
+   Confirmation: "Saved." (muted, below submit) — shown when saved=True
+   ----------------------------------------------------------------------- #}
+
+<div class="settings-page">
+  <h1 class="settings-page__heading">Settings</h1>
+
+  <form
+    class="settings-form"
+    action="/settings/autosync"
+    method="post"
+    hx-post="/settings/autosync"
+    hx-target="#settings-form-area"
+    hx-swap="innerHTML"
+    hx-select="#settings-form-area">
+
+    <div id="settings-form-area">
+      <div class="settings-form__field">
+        <label for="auto-sync-days" class="settings-form__label">
+          Auto-sync every N days
+        </label>
+        <input
+          id="auto-sync-days"
+          class="settings-form__input"
+          type="number"
+          name="auto_sync_days"
+          min="1"
+          max="365"
+          value="{{ auto_sync_days }}"
+          required>
+      </div>
+
+      <div class="settings-form__actions">
+        <button type="submit" class="btn btn--primary">Save interval</button>
+        {% if saved %}
+        <span class="settings-confirm"
+              id="save-confirm"
+              hx-on:htmx:after-swap="setTimeout(()=>this.remove(),3000)">Saved.</span>
+        {% else %}
+        <span id="save-confirm"></span>
+        {% endif %}
+      </div>
+    </div>
+
+  </form>
+</div>
+{% endblock %}

@@ -1,0 +1,110 @@
+{% extends "base.html" %}
+
+{% block content %}
+{# -----------------------------------------------------------------------
+   Book detail hero page — D-14, D-15, D-16, D-17 (CAT-05)
+
+   Hero layout: flexbox row on desktop (cover left, metadata right, gap 48px).
+   Stacks to column on mobile (< 640px).
+
+   Cover: max-width 280px, border-radius 4px, editorial drop shadow.
+   Metadata: title (Display 28px serif), author (20px serif muted),
+     full long_description (Body 16px serif), word_count, reading_ease, pub_date.
+   Subject chips: plain <a> anchors to /books?tags[]=subject (D-17).
+   SE link: "View on Standard Ebooks →" (accent underline on hover).
+   Read CTA: disabled button labeled "Read — Coming soon" (D-15).
+   ----------------------------------------------------------------------- #}
+
+<article class="book-detail">
+
+  <div class="book-detail__hero">
+
+    {# ── Cover image ───────────────────────────────────────────────────── #}
+    <div class="book-detail__cover-wrap">
+      {% if book['cover_url'] %}
+      <img
+        src="{{ book['cover_url'] }}"
+        alt="Cover of {{ book['title'] }}"
+        class="book-detail__cover">
+      {% else %}
+      <div class="book-detail__cover book-detail__cover--placeholder">
+        <svg xmlns="http://www.w3.org/2000/svg" width="48" height="48"
+             viewBox="0 0 24 24" fill="none" stroke="#6B6560"
+             stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"
+             aria-hidden="true">
+          <rect x="3" y="2" width="14" height="20" rx="1"/>
+          <path d="M7 6h6M7 10h6M7 14h4"/>
+        </svg>
+      </div>
+      {% endif %}
+    </div>
+
+    {# ── Metadata column ───────────────────────────────────────────────── #}
+    <div class="book-detail__meta">
+
+      <h1 class="book-detail__title">{{ book['title'] }}</h1>
+      <p class="book-detail__author">{{ book['author'] }}</p>
+
+      {# Full long description (Body 16px serif) #}
+      {% if book['long_description'] %}
+      <div class="book-detail__description">
+        <p>{{ book['long_description'] }}</p>
+      </div>
+      {% endif %}
+
+      {# Metadata rows — label / value pairs #}
+      <dl class="book-detail__stats">
+        {% if book['word_count'] %}
+        <div class="book-detail__stat">
+          <dt class="book-detail__stat-label">Word count</dt>
+          <dd class="book-detail__stat-value">{{ "{:,}".format(book['word_count']) }}</dd>
+        </div>
+        {% endif %}
+
+        {% if book['reading_ease'] is not none %}
+        <div class="book-detail__stat">
+          <dt class="book-detail__stat-label">Reading ease</dt>
+          <dd class="book-detail__stat-value">{{ "%.1f"|format(book['reading_ease']) }}</dd>
+        </div>
+        {% endif %}
+
+        {% if book['pub_date'] %}
+        <div class="book-detail__stat">
+          <dt class="book-detail__stat-label">Published</dt>
+          <dd class="book-detail__stat-value">{{ book['pub_date'] }}</dd>
+        </div>
+        {% endif %}
+      </dl>
+
+      {# Subject chips — plain anchors to browse page filtered by subject (D-17) #}
+      {% if subjects %}
+      <div class="book-detail__subjects" aria-label="Book subjects">
+        {% for row in subjects %}
+        <a
+          class="chip"
+          href="/books?tags[]={{ row['subject'] }}">{{ subject_label(row['subject']) }}</a>
+        {% endfor %}
+      </div>
+      {% endif %}
+
+      {# SE external link (D-16) #}
+      <div class="book-detail__se-link">
+        <a
+          href="https://standardebooks.org{{ book['slug'] }}"
+          class="book-detail__se-anchor"
+          target="_blank"
+          rel="noopener noreferrer">View on Standard Ebooks &#x2192;</a>
+      </div>
+
+      {# Disabled Read CTA (D-15) — no link, no href, cursor not-allowed #}
+      <div class="book-detail__cta">
+        <span class="btn btn--primary btn--disabled book-detail__read-btn"
+              aria-disabled="true"
+              role="button">Read &#x2014; Coming soon</span>
+      </div>
+
+    </div>{# /.book-detail__meta #}
+  </div>{# /.book-detail__hero #}
+
+</article>
+{% endblock %}
