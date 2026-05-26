@@ -1,0 +1,25 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>pubEbook</title>
+  <link rel="stylesheet" href="/static/css/app.css">
+</head>
+<body>
+  <nav class="site-nav">
+    <a href="/" class="site-nav__logo">pubEbook</a>
+  </nav>
+
+  <main class="site-main">
+    {% block content %}{% endblock %}
+  </main>
+
+  <!-- HTMX core MUST load before extension (RESEARCH Pitfall 4). -->
+  <script src="https://unpkg.com/htmx.org@2.0.4"></script>
+  <!-- SSE extension — loaded after core. -->
+  <script src="https://cdn.jsdelivr.net/npm/htmx-ext-sse@2.2.4"></script>
+  <!-- pretext scaffold per D-18 — no Phase 1 API calls; actual usage deferred to Phase 2. -->
+  <script src="https://unpkg.com/@chenglou/pretext@0.0.7/dist/pretext.js"></script>
+</body>
+</html>

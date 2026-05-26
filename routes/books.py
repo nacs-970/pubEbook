@@ -24,12 +24,9 @@ async def books_page(request: Request):
     db = request.app.state.db
     books = list(db["books"].rows)
     return templates.TemplateResponse(
+        request,
         "books/list.html",
-        {
-            "request": request,
-            "books": books,
-            "all_subjects": SE_SUBJECTS,
-        },
+        {"books": books, "all_subjects": SE_SUBJECTS},
     )
 
 
@@ -42,6 +39,7 @@ async def book_detail(request: Request, slug: str):
     except Exception:
         book = None
     return templates.TemplateResponse(
+        request,
         "books/detail_stub.html",
-        {"request": request, "book": book},
+        {"book": book},
     )

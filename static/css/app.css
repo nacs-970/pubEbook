@@ -1,0 +1,130 @@
+/* pubEbook — editorial baseline stylesheet
+ * UI-SPEC palette: page bg #FAF7F2, card bg #FFFFFF, border #E5DFD3
+ * Typography: serif for titles, sans-serif for UI chrome
+ */
+
+/* ============================================================
+   Reset / Base
+   ============================================================ */
+*, *::before, *::after {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+body {
+  background-color: #FAF7F2;
+  color: #1A1A1A;
+  font-family: 'Helvetica Neue', Arial, sans-serif;
+  font-size: 16px;
+  line-height: 1.5;
+}
+
+a {
+  color: inherit;
+  text-decoration: none;
+}
+
+img {
+  display: block;
+  max-width: 100%;
+}
+
+/* ============================================================
+   Site Navigation
+   ============================================================ */
+.site-nav {
+  background-color: #FFFFFF;
+  border-bottom: 1px solid #E5DFD3;
+  padding: 12px 24px;
+}
+
+.site-nav__logo {
+  font-family: 'Iowan Old Style', 'Palatino Linotype', Georgia, serif;
+  font-size: 1.25rem;
+  font-weight: 600;
+  color: #1A1A1A;
+}
+
+/* ============================================================
+   Site Main
+   ============================================================ */
+.site-main {
+  max-width: 1200px;
+  margin: 0 auto;
+  padding: 32px 24px;
+}
+
+/* ============================================================
+   Page heading
+   ============================================================ */
+.page-heading {
+  font-family: 'Iowan Old Style', 'Palatino Linotype', Georgia, serif;
+  font-size: 2rem;
+  font-weight: 700;
+  margin-bottom: 32px;
+  color: #1A1A1A;
+}
+
+/* ============================================================
+   Book Grid — responsive 3 / 2 / 1 column layout (D-01)
+   ============================================================ */
+.book-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 24px;
+}
+
+/* 640–1023 px: 2 columns */
+@media (max-width: 1023px) {
+  .book-grid {
+    grid-template-columns: repeat(2, 1fr);
+  }
+}
+
+/* < 640 px: 1 column */
+@media (max-width: 639px) {
+  .book-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+/* ============================================================
+   Book Card — editorial publication-quality (D-02: cover + title + author only)
+   ============================================================ */
+.book-card {
+  display: flex;
+  flex-direction: column;
+  background-color: #FFFFFF;
+  border: 1px solid #E5DFD3;
+  border-radius: 4px;
+  overflow: hidden;
+  transition: box-shadow 0.15s ease;
+}
+
+.book-card:hover {
+  box-shadow: 0 4px 16px rgba(0, 0, 0, 0.10);
+}
+
+.book-card__cover {
+  width: 100%;
+  aspect-ratio: 2 / 3;
+  object-fit: cover;
+  background-color: #F0EBE3;
+}
+
+.book-card__title {
+  font-family: 'Iowan Old Style', 'Palatino Linotype', Georgia, serif;
+  font-size: 1rem;
+  font-weight: 600;
+  color: #1A1A1A;
+  padding: 12px 12px 4px;
+  line-height: 1.3;
+}
+
+.book-card__author {
+  font-size: 0.875rem;
+  color: #6B6157;
+  padding: 0 12px 12px;
+  line-height: 1.4;
+}
