@@ -14,7 +14,6 @@ Design decisions (per plan 01-02 + PATTERNS.md):
 """
 import asyncio
 import uuid
-from collections.abc import AsyncIterator
 from datetime import datetime
 
 from fastapi import APIRouter, BackgroundTasks, Request
@@ -55,47 +54,37 @@ async def start_sync(request: Request, background_tasks: BackgroundTasks) -> HTM
     )
 
 
-@router.get("/sync/stream/{task_id}")
-async def sync_stream(task_id: str) -> EventSourceResponse:
+@router.get("/sync/stream/{task_id}", response_class=EventSourceResponse)
+async def sync_stream(task_id: str):
     """SSE stream for one sync run identified by task_id.
 
-    Reads messages from the asyncio.Queue created by POST /sync/start and
-    yields them as ServerSentEvent objects:
-      - Progress lines: event="log", data="<p>[HH:MM:SS] Syncing: ...</p>"
-      - On None sentinel: yield completion line (event="log") + close signal
-        (event="sync-done"), then remove queue from sync_queues.
+    Async generator route: yield ServerSentEvent directly so FastAPI's routing
+    layer handles SSE encoding (raw EventSourceResponse wrapping bypasses that).
 
-    Uses fastapi.sse native module (RESEARCH Pitfall 7: avoid third-party SSE libs).
+    Uses raw_data= for HTML fragments to avoid JSON-quoting the strings.
     """
-
-    async def event_generator() -> AsyncIterator[ServerSentEvent]:
-        queue = sync_queues.get(task_id)
-        if not queue:
-            # Unknown task_id — surface as an error line; client will handle.
-            yield ServerSentEvent(
-                data="<p class='sync-log__line sync-log__line--error'>"
+    queue = sync_queues.get(task_id)
+    if not queue:
+        yield ServerSentEvent(
+            raw_data="<p class='sync-log__line sync-log__line--error'>"
                      "[error] Sync session not found. Please try again.</p>",
-                event="log",
-            )
-            return
+            event="log",
+        )
+        return
 
-        while True:
-            msg = await queue.get()
-            if msg is None:
-                # Sentinel — sync complete.
-                yield ServerSentEvent(
-                    data="<p class='sync-log__line'>Sync complete.</p>",
-                    event="log",
-                )
-                yield ServerSentEvent(data="", event="sync-done")
-                # Clean up queue entry.
-                sync_queues.pop(task_id, None)
-                break
-
-            ts = datetime.now().strftime("%H:%M:%S")
+    while True:
+        msg = await queue.get()
+        if msg is None:
             yield ServerSentEvent(
-                data=f"<p class='sync-log__line'>[{ts}] {msg}</p>",
+                raw_data="<p class='sync-log__line'>Sync complete.</p>",
                 event="log",
             )
+            yield ServerSentEvent(raw_data="", event="sync-done")
+            sync_queues.pop(task_id, None)
+            break
 
-    return EventSourceResponse(event_generator())
+        ts = datetime.now().strftime("%H:%M:%S")
+        yield ServerSentEvent(
+            raw_data=f"<p class='sync-log__line'>[{ts}] {msg}</p>",
+            event="log",
+        )
