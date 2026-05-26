@@ -231,3 +231,203 @@ img {
 .sync-log__line--error {
   color: #FCA5A5;
 }
+
+/* ============================================================
+   Browse Controls — chip row + sort dropdown wrapper
+   ============================================================ */
+.browse-controls {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  margin-bottom: 24px;
+  flex-wrap: wrap;
+}
+
+/* ============================================================
+   Subject Chips — D-10 to D-13, UI-SPEC Subject Chip spec
+   Horizontal scroll on desktop; flex-wrap allowed at tablet.
+   ============================================================ */
+.subject-chips {
+  display: flex;
+  flex-direction: row;
+  flex-wrap: nowrap;
+  gap: 4px;
+  overflow-x: auto;
+  flex: 1 1 auto;
+  /* Hide scrollbar visually but keep it functional */
+  scrollbar-width: thin;
+  scrollbar-color: #E5DFD3 transparent;
+  padding-bottom: 4px; /* room for scrollbar on webkit */
+}
+
+/* At tablet (640-1023px): allow wrapping onto two rows */
+@media (max-width: 1023px) and (min-width: 640px) {
+  .subject-chips {
+    flex-wrap: wrap;
+    overflow-x: visible;
+  }
+}
+
+/* Chip — default state */
+.chip {
+  display: inline-flex;
+  align-items: center;
+  flex-shrink: 0;
+  padding: 4px 12px;
+  border-radius: 20px;
+  border: 1px solid #E5DFD3;
+  background-color: #FFFFFF;
+  color: #1A1916;
+  font-family: system-ui, -apple-system, sans-serif;
+  font-size: 0.875rem;      /* 14px Label */
+  font-weight: 400;
+  line-height: 1.4;
+  cursor: pointer;
+  white-space: nowrap;
+  transition: background-color 0.12s ease, border-color 0.12s ease, color 0.12s ease;
+}
+
+/* Chip — hover */
+.chip:hover {
+  background-color: #F0EBE3;
+  border-color: #C9C0B3;
+}
+
+/* Chip — active/selected (accent fill) */
+.chip--active,
+.chip[aria-pressed="true"] {
+  background-color: #1E3A5F;
+  border-color: #1E3A5F;
+  color: #FFFFFF;
+}
+
+.chip--active:hover,
+.chip[aria-pressed="true"]:hover {
+  background-color: #162d4a;
+  border-color: #162d4a;
+}
+
+/* Chip — focus visible (keyboard/accessibility) */
+.chip:focus-visible {
+  outline: 2px solid #1E3A5F;
+  outline-offset: 2px;
+}
+
+/* ============================================================
+   Sort Control — label + select element
+   Positioned to the right of the chip row.
+   ============================================================ */
+.sort-control {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-shrink: 0;
+}
+
+.sort-control__label {
+  font-family: system-ui, -apple-system, sans-serif;
+  font-size: 0.875rem;    /* 14px Label */
+  font-weight: 400;
+  color: #1A1916;
+  white-space: nowrap;
+}
+
+.sort-control__select {
+  font-family: system-ui, -apple-system, sans-serif;
+  font-size: 0.875rem;
+  color: #1A1916;
+  background-color: #FFFFFF;
+  border: 1px solid #E5DFD3;
+  border-radius: 4px;
+  padding: 4px 8px;
+  cursor: pointer;
+  transition: border-color 0.12s ease;
+}
+
+.sort-control__select:hover {
+  border-color: #C9C0B3;
+}
+
+.sort-control__select:focus-visible {
+  outline: 2px solid #1E3A5F;
+  outline-offset: 2px;
+}
+
+/* ============================================================
+   Pagination — UI-SPEC: D-03, Pagination section
+   Centered, margin-top 32px, muted indicator text.
+   ============================================================ */
+.pagination {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 16px;
+  margin-top: 32px;
+}
+
+.pagination__btn {
+  font-family: system-ui, -apple-system, sans-serif;
+  font-size: 0.875rem;    /* 14px Label */
+  font-weight: 400;
+  padding: 6px 16px;
+  border-radius: 4px;
+  border: 1px solid #E5DFD3;
+  background-color: #FFFFFF;
+  color: #1A1916;
+  cursor: pointer;
+  transition: background-color 0.12s ease, border-color 0.12s ease;
+}
+
+.pagination__btn:hover {
+  background-color: #F0EBE3;
+  border-color: #C9C0B3;
+}
+
+.pagination__btn:focus-visible {
+  outline: 2px solid #1E3A5F;
+  outline-offset: 2px;
+}
+
+.pagination__btn--disabled,
+.pagination__btn[disabled] {
+  opacity: 0.4;
+  cursor: not-allowed;
+  pointer-events: none;
+}
+
+.pagination__indicator {
+  font-family: system-ui, -apple-system, sans-serif;
+  font-size: 0.875rem;    /* 14px Label, muted */
+  font-weight: 400;
+  color: #6B6560;         /* Text muted */
+}
+
+/* ============================================================
+   Empty State — zero-match filter and cold-start
+   ============================================================ */
+.empty-state {
+  padding: 48px 24px;
+  text-align: center;
+}
+
+.empty-state__heading {
+  font-family: 'Iowan Old Style', 'Palatino Linotype', Georgia, serif;
+  font-size: 1.25rem;
+  font-weight: 600;
+  color: #1A1916;
+  margin-bottom: 12px;
+}
+
+.empty-state__body {
+  font-family: system-ui, -apple-system, sans-serif;
+  font-size: 0.875rem;
+  color: #6B6560;
+  margin-bottom: 24px;
+  max-width: 480px;
+  margin-left: auto;
+  margin-right: auto;
+}
+
+.empty-state__cta {
+  display: inline-block;
+}
