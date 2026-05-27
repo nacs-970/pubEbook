@@ -1,40 +1,30 @@
 {
   "version": "1.0",
-  "timestamp": "2026-05-27T20:44:59Z",
-  "phase": "01",
-  "phase_name": "catalog-foundation",
-  "phase_dir": ".planning/phases/01-catalog-foundation",
-  "plan": 4,
-  "task": 4,
-  "total_tasks": 4,
+  "timestamp": "2026-05-27T07:10:00Z",
+  "phase": "02",
+  "phase_name": "reading-loop",
+  "phase_dir": ".planning/phases/02-reading-loop",
+  "plan": 0,
+  "task": 0,
+  "total_tasks": 0,
   "status": "paused",
   "completed_tasks": [
-    {"id": 1, "name": "All 4 plans executed (01-01 through 01-04)", "status": "done", "commit": "3371aa9"},
-    {"id": 2, "name": "Code review (01-REVIEW.md) — 3 critical found", "status": "done", "commit": "b4efa3b"},
-    {"id": 3, "name": "Critical fixes: CR-01 sort direction, CR-02 subject slugs, CR-03 last_synced_at", "status": "done", "commit": "50b13b4"},
-    {"id": 4, "name": "Automated verification — VERIFICATION.md — 6/6 VERIFIED, 42 tests pass", "status": "done", "commit": "eae8c8f"},
-    {"id": 5, "name": "Browser pass #1 bugs fixed: SSE reconnect, cover images, multi-chip, Saved. fade", "status": "done", "commit": "4a97cda"}
+    {"id": 1, "name": "Phase 1 browser pass #2 — all 5 behaviors verified", "status": "done", "commit": "5018227"},
+    {"id": 2, "name": "Cover image local caching (quick task)", "status": "done", "commit": "2d1d321"},
+    {"id": 3, "name": "DB cleared (all tables truncated, VACUUM'd)", "status": "done", "commit": ""}
   ],
   "remaining_tasks": [
-    {"id": 6, "name": "Browser pass #2 — re-verify all 5 behaviors after fixes", "status": "not_started"},
-    {"id": 7, "name": "Mark Phase 1 complete in ROADMAP.md and STATE.md", "status": "not_started"},
-    {"id": 8, "name": "Plan Phase 2 (Reading Loop)", "status": "not_started"}
+    {"id": 4, "name": "Commit pyproject.toml + uv.lock (playwright dev dep)", "status": "not_started"},
+    {"id": 5, "name": "Plan Phase 2 — Reading Loop", "status": "not_started"}
   ],
   "blockers": [],
-  "human_actions_pending": [
-    {
-      "action": "Browser re-check: run server (uv run uvicorn main:app --reload) and verify 5 behaviors",
-      "context": "4 bugs were fixed in commit 4a97cda. User needs to re-test before Phase 1 can be marked complete.",
-      "blocking": true
-    }
-  ],
+  "human_actions_pending": [],
   "decisions": [
-    {"decision": "SyncLog replay buffer replaces asyncio.Queue for SSE", "rationale": "Queue is single-consumer — reconnects drain remaining messages. Log is append-only so any number of readers can replay.", "phase": "01"},
-    {"decision": "cover_url normalized in route handlers (not templates)", "rationale": "Existing 183 DB rows have relative paths; normalization at the route means no re-sync needed.", "phase": "01"},
-    {"decision": "chip row + sort + hide-read moved into list_partial.html, swap target expanded to #browse-content", "rationale": "Chips had baked hx-get URLs — only grid swapped, so chip state never updated after first click.", "phase": "01"},
-    {"decision": "hx-on::after-swap on #settings-form-area container (not the span)", "rationale": "htmx:afterSwap fires on the TARGET element, not on swapped-in content. Container persists across innerHTML swaps.", "phase": "01"}
+    {"decision": "Playwright added as dev dependency for browser verification", "rationale": "Used for Phase 1 browser pass #2; useful for future verification passes", "phase": "01"},
+    {"decision": "Cover images cached to static/covers/ during sync", "rationale": "Avoids repeated SE fetches; serves from local /static mount; fallback to SE URL on error", "phase": "01"},
+    {"decision": "DB cleared — all 1316 books/2014 subjects truncated", "rationale": "Fresh start; schema intact; next sync will repopulate with cover caching enabled", "phase": "01"}
   ],
-  "uncommitted_files": [],
-  "next_action": "Ask user to run browser re-check of the 5 behaviors. If all pass, mark Phase 1 complete (ROADMAP.md, STATE.md) and surface Phase 2 options.",
-  "context_notes": "Phase 1 is functionally complete. All automated tests pass. User did a browser pass, found 4 bugs, all fixed. Just needs the follow-up browser re-check to confirm fixes work, then Phase 1 is done and Phase 2 planning can begin."
+  "uncommitted_files": ["pyproject.toml", "uv.lock"],
+  "next_action": "Commit pyproject.toml + uv.lock, then /gsd:plan-phase 2 to begin Phase 2 planning",
+  "context_notes": "Phase 1 fully complete. All 4 plans executed, 42 tests passing, 5/5 browser behaviors verified. Cover caching added as quick task. DB cleared for fresh sync. Phase 2 (reading loop: in-app reader, progress persistence, ratings) is next."
 }
