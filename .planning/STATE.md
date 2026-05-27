@@ -3,13 +3,13 @@ gsd_state_version: 1.0
 milestone: v1.0
 milestone_name: milestone
 status: in_progress
-stopped_at: "Phase 2 UI-SPEC approved"
+stopped_at: "Phase 2 planned — 5 plans, ready to execute"
 last_updated: "2026-05-27T00:00:00.000Z"
-last_activity: 2026-05-27 -- Phase 2 UI design contract approved (6/6 dimensions, 1 FLAG non-blocking)
+last_activity: 2026-05-27 -- Phase 2 planned (5 plans, 5 waves, verification passed)
 progress:
   total_phases: 3
   completed_phases: 1
-  total_plans: 4
+  total_plans: 9
   completed_plans: 4
   percent: 33
 ---
@@ -21,14 +21,14 @@ progress:
 See: .planning/PROJECT.md (updated 2026-05-26)
 
 **Core value:** Open the app, get a recommendation that fits your taste, and read it — without leaving the browser.
-**Current focus:** Phase 2 — reading-loop (Phase 1 complete)
+**Current focus:** Phase 2 — reading-loop (ready to execute)
 
 ## Current Position
 
-Phase: 2 (reading-loop) — UI-SPEC approved, ready to plan
-Plan: 0 of TBD
-Status: UI-SPEC approved (6/6 dimensions pass, 1 non-blocking FLAG on 14/16px scale gap)
-Last activity: 2026-05-27 -- Phase 2 UI design contract approved; ready for /gsd:plan-phase 2
+Phase: 2 (reading-loop) — 5 plans ready to execute
+Plan: 0 of 5
+Status: Planned — verification passed (0 blockers)
+Last activity: 2026-05-27 -- Phase 2 plans created and verified; ready for /gsd:execute-phase 2
 
 Progress: [███░░░░░░░] 33%
 
@@ -82,5 +82,5 @@ None yet.
 ## Session Continuity
 
 Last session: 2026-05-27
-Stopped at: Phase 2 UI-SPEC approved. Next: /gsd:plan-phase 2
-Resume file: .planning/phases/02-reading-loop/02-UI-SPEC.md
+Stopped at: Phase 2 planned. 5 plans, 5 waves, verification passed. Next: /gsd:execute-phase 2
+Resume file: .planning/phases/02-reading-loop/02-01-PLAN.md
