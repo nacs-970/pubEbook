@@ -71,7 +71,7 @@ Plans:
 Plans:
 **Wave 1**
 
-- [ ] 02-01-PLAN.md — SE proxy + reader shell: fetch/strip/cache SE HTML, reader route, active Read CTA on detail page
+- [x] 02-01-PLAN.md — SE proxy + reader shell: fetch/strip/cache SE HTML, reader route, active Read CTA on detail page
 
 **Wave 2** *(blocked on Wave 1 completion)*
 
@@ -115,5 +115,5 @@ Phases execute in numeric order: 1 → 2 → 3
 | Phase | Plans Complete | Status | Completed |
 |-------|----------------|--------|-----------|
 | 1. Catalog Foundation | 4/4 | Complete ✓ | 2026-05-27 |
-| 2. Reading Loop | 0/5 | Not started | - |
+| 2. Reading Loop | 1/5 | In Progress|  |
 | 3. Recommendations | 0/TBD | Not started | - |
