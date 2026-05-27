@@ -1,0 +1,51 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>{{ book.title }} — pubEbook</title>
+  <link rel="stylesheet" href="/static/css/app.css">
+</head>
+<body
+  data-slug="{{ slug }}"
+  data-resume-anchor="{{ resume_anchor or '' }}"
+  data-resume-pct="{{ resume_pct or 0 }}"
+  data-dark-mode="{{ prefs.dark_mode if prefs else 'false' }}"
+  data-font-family="{{ prefs.font_family if prefs else 'serif' }}"
+  data-font-size="{{ prefs.font_size if prefs else 'medium' }}"
+  data-column-width="{{ prefs.column_width if prefs else 'medium' }}"
+  data-line-height="{{ prefs.line_height if prefs else 'comfortable' }}">
+
+  {# Chrome bar — static in Plan 01; auto-hide JS added in Plan 05 per D-01 #}
+  <header class="reader-chrome" role="banner">
+    <a href="/books/{{ slug }}" class="reader-chrome__back" aria-label="Back to book detail">&#x2190; Back</a>
+    <span class="reader-chrome__title">{{ book.title }}</span>
+    {# TOC button, settings gear, rating widget added in Plans 03 and 05 #}
+  </header>
+
+  {% if error %}
+  {# Error state per UI-SPEC copywriting contract #}
+  <div class="reader-error" role="alert">
+    <p class="reader-error__heading">Couldn't load this book</p>
+    <p class="reader-error__body">There was a problem fetching the book from Standard Ebooks. Check your connection and try again.</p>
+    <a href="/books/{{ slug }}" class="btn btn--secondary">&#x2190; Back to book</a>
+  </div>
+  {% else %}
+  {# Reading area #}
+  <div class="reader-area">
+    {# SE book HTML injected here. SE is a trusted static source; | safe is intentional.
+       The <main> content is public domain text with no user-generated content.
+       Verified: no scripts in SE <main> (SEH-05); no external stylesheets; images are
+       base64 data URIs. T-02-02: accepted risk documented in threat model. #}
+    <div class="reader-content">
+      {{ book_html | safe }}
+    </div>
+  </div>
+  {% endif %}
+
+  {# HTMX core — required for rating widget and other HTMX interactions.
+     pretext and htmx-ext-sse are NOT included here per Q4 resolution (deferred). #}
+  <script src="https://unpkg.com/htmx.org@2.0.4"></script>
+  {# reader.js added in Plan 02 (progress tracking, resume, settings) #}
+</body>
+</html>
