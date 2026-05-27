@@ -1,28 +1,30 @@
 {
   "version": "1.0",
-  "timestamp": "2026-05-27T13:15:53.407Z",
+  "timestamp": "2026-05-27T21:26:06.435Z",
   "phase": "02",
   "phase_name": "reading-loop",
   "phase_dir": ".planning/phases/02-reading-loop",
-  "plan": 4,
-  "task": 0,
-  "total_tasks": 4,
-  "status": "paused",
+  "plan": null,
+  "task": null,
+  "total_tasks": null,
+  "status": "phase_complete",
   "completed_tasks": [
-    {"id": "02-01", "name": "SE Reader Proxy + Static Shell", "status": "done", "commit": "341ceb1"},
-    {"id": "02-02", "name": "Reading Progress Persistence", "status": "done", "commit": "24fe7b7"},
-    {"id": "02-03", "name": "Rating Widget (3 surfaces)", "status": "done", "commit": "6b47709"}
+    {"id": "02-01", "name": "SE reader proxy + chrome strip + reader route", "status": "done"},
+    {"id": "02-02", "name": "Progress persistence (IntersectionObserver, sendBeacon, resume)", "status": "done"},
+    {"id": "02-03", "name": "Rating system (_rating.html partial, POST /rate, 3 surfaces)", "status": "done"},
+    {"id": "02-04", "name": "History page (/history card grid) + mark-read toggle", "status": "done"},
+    {"id": "02-05", "name": "Reader polish (auto-hide bar, TOC panel, settings panel, POST /reader/settings)", "status": "done"}
   ],
-  "remaining_tasks": [
-    {"id": "02-04", "name": "Reading History Page + Mark-Read Toggle", "status": "not_started"},
-    {"id": "02-05", "name": "Reader Polish (auto-hide chrome, TOC/settings panels)", "status": "not_started"}
-  ],
+  "remaining_tasks": [],
   "blockers": [],
-  "human_actions_pending": [],
+  "human_actions_pending": [
+    {"action": "Browser-test 5 items in 02-HUMAN-UAT.md", "context": "5 browser-only tests: auto-hide chrome, TOC panel, settings CSS apply, progress save on tab close, SE chrome strip", "blocking": false}
+  ],
   "decisions": [
-    {"decision": "Slug CSS-selector fix: replace '/' with '-' in element IDs, keep slash-form in hx-post URL", "rationale": "Slug with '/' chars would produce invalid CSS selectors causing silent HTMX swap failures", "phase": "02"}
+    {"decision": "Slug CSS-selector fix: replace '/' with '-' in element IDs, keep slash-form in hx-post URLs", "rationale": "Slug with '/' chars produces invalid CSS selectors causing silent HTMX swap failures", "phase": "02"},
+    {"decision": "Settings panel uses fire-and-forget fetch POST, not HTMX, for immediate CSS apply without page reload", "rationale": "D-06 requirement: changes must apply immediately; HTMX triggers full response cycle", "phase": "02"}
   ],
   "uncommitted_files": [],
-  "next_action": "Run /gsd:execute-phase 2 to continue — will start at Wave 4 (02-04). Plans 02-01/02/03 already have SUMMARY.md files so they will be skipped automatically.",
-  "context_notes": "Execution was interrupted by user after Wave 3 completed. All 3 completed plans merged cleanly, 78 tests passing. Worktree for wave 4 (02-04) was never spawned. Resume is clean."
+  "next_action": "Either /gsd-verify-work 2 to browser-test 5 pending UAT items, or /gsd-discuss-phase 3 to start Recommendations phase",
+  "context_notes": "Phase 2 fully executed and verified this session (waves 4+5). Code review: 6 warnings, 0 criticals. 103 tests passing. Human UAT tracking 5 browser-only items. Phase 3 not yet started."
 }
