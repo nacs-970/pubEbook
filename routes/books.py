@@ -96,7 +96,7 @@ async def books_page(
     )
     for book in books:
         url = book.get("cover_url")
-        if url and not url.startswith("http"):
+        if url and url.startswith("/") and not url.startswith("/static/"):
             book["cover_url"] = f"https://standardebooks.org{url}"
 
     context = {

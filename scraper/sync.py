@@ -22,6 +22,7 @@ import asyncio
 import re
 import sys
 from datetime import datetime, timedelta, timezone
+from pathlib import Path
 
 import httpx
 from bs4 import BeautifulSoup
@@ -58,6 +59,35 @@ async def get_total_pages(client: httpx.AsyncClient) -> int:
         if m
     ]
     return max(page_nums) if page_nums else _FALLBACK_PAGES
+
+
+# ── Cover caching ────────────────────────────────────────────────────────────
+
+_COVERS_DIR = Path("static/covers")
+
+
+async def cache_cover_image(
+    client: httpx.AsyncClient, cover_url: str | None, slug: str
+) -> str | None:
+    """Fetch cover from SE and write to static/covers/. Returns local path.
+
+    Falls back to the original URL on any network/IO error so sync never
+    aborts over a missing thumbnail.
+    """
+    if not cover_url:
+        return None
+    _COVERS_DIR.mkdir(parents=True, exist_ok=True)
+    filename = slug.lstrip("/").replace("/", "_") + ".jpg"
+    local_path = _COVERS_DIR / filename
+    if local_path.exists():
+        return f"/static/covers/{filename}"
+    try:
+        resp = await client.get(cover_url, timeout=10.0)
+        resp.raise_for_status()
+        local_path.write_bytes(resp.content)
+        return f"/static/covers/{filename}"
+    except Exception:
+        return cover_url
 
 
 # ── Main sync worker ──────────────────────────────────────────────────────────
@@ -153,7 +183,7 @@ async def run_catalog_sync(
                     "slug": slug,
                     "title": title,
                     "author": stub.get("author"),
-                    "cover_url": stub.get("cover_url"),
+                    "cover_url": await cache_cover_image(client, stub.get("cover_url"), slug),
                     "description": detail.get("description"),
                     "long_description": detail.get("long_description"),
                     "word_count": detail.get("word_count"),
