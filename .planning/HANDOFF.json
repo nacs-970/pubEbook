@@ -1,0 +1,28 @@
+{
+  "version": "1.0",
+  "timestamp": "2026-05-27T13:15:53.407Z",
+  "phase": "02",
+  "phase_name": "reading-loop",
+  "phase_dir": ".planning/phases/02-reading-loop",
+  "plan": 4,
+  "task": 0,
+  "total_tasks": 4,
+  "status": "paused",
+  "completed_tasks": [
+    {"id": "02-01", "name": "SE Reader Proxy + Static Shell", "status": "done", "commit": "341ceb1"},
+    {"id": "02-02", "name": "Reading Progress Persistence", "status": "done", "commit": "24fe7b7"},
+    {"id": "02-03", "name": "Rating Widget (3 surfaces)", "status": "done", "commit": "6b47709"}
+  ],
+  "remaining_tasks": [
+    {"id": "02-04", "name": "Reading History Page + Mark-Read Toggle", "status": "not_started"},
+    {"id": "02-05", "name": "Reader Polish (auto-hide chrome, TOC/settings panels)", "status": "not_started"}
+  ],
+  "blockers": [],
+  "human_actions_pending": [],
+  "decisions": [
+    {"decision": "Slug CSS-selector fix: replace '/' with '-' in element IDs, keep slash-form in hx-post URL", "rationale": "Slug with '/' chars would produce invalid CSS selectors causing silent HTMX swap failures", "phase": "02"}
+  ],
+  "uncommitted_files": [],
+  "next_action": "Run /gsd:execute-phase 2 to continue — will start at Wave 4 (02-04). Plans 02-01/02/03 already have SUMMARY.md files so they will be skipped automatically.",
+  "context_notes": "Execution was interrupted by user after Wave 3 completed. All 3 completed plans merged cleanly, 78 tests passing. Worktree for wave 4 (02-04) was never spawned. Resume is clean."
+}
