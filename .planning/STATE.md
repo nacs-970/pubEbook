@@ -3,9 +3,9 @@ gsd_state_version: 1.0
 milestone: v1.0
 milestone_name: milestone
 status: in_progress
-stopped_at: "Phase 2 context gathered — ready to plan"
+stopped_at: "Phase 2 UI-SPEC approved"
 last_updated: "2026-05-27T00:00:00.000Z"
-last_activity: 2026-05-27 -- Phase 2 context gathered (22 decisions: reader chrome, progress, ratings, history)
+last_activity: 2026-05-27 -- Phase 2 UI design contract approved (6/6 dimensions, 1 FLAG non-blocking)
 progress:
   total_phases: 3
   completed_phases: 1
@@ -25,10 +25,10 @@ See: .planning/PROJECT.md (updated 2026-05-26)
 
 ## Current Position
 
-Phase: 2 (reading-loop) — Context gathered, ready to plan
+Phase: 2 (reading-loop) — UI-SPEC approved, ready to plan
 Plan: 0 of TBD
-Status: CONTEXT.md written — 22 decisions captured
-Last activity: 2026-05-27 -- Phase 2 context gathered; ready for /gsd:plan-phase 2
+Status: UI-SPEC approved (6/6 dimensions pass, 1 non-blocking FLAG on 14/16px scale gap)
+Last activity: 2026-05-27 -- Phase 2 UI design contract approved; ready for /gsd:plan-phase 2
 
 Progress: [███░░░░░░░] 33%
 
@@ -82,5 +82,5 @@ None yet.
 ## Session Continuity
 
 Last session: 2026-05-27
-Stopped at: Phase 2 context gathered. Next: /gsd:plan-phase 2
-Resume file: .planning/phases/02-reading-loop/02-CONTEXT.md
+Stopped at: Phase 2 UI-SPEC approved. Next: /gsd:plan-phase 2
+Resume file: .planning/phases/02-reading-loop/02-UI-SPEC.md

@@ -1,0 +1,50 @@
+{
+  "version": "1.0",
+  "timestamp": "2026-05-27T09:17:51Z",
+  "phase": "2",
+  "phase_name": "Reading Loop",
+  "phase_dir": ".planning/phases/02-reading-loop",
+  "plan": 0,
+  "task": 0,
+  "total_tasks": 0,
+  "status": "paused",
+  "completed_tasks": [
+    {
+      "id": 1,
+      "name": "Phase 2 UI design contract (02-UI-SPEC.md)",
+      "status": "done",
+      "commit": "uncommitted"
+    }
+  ],
+  "remaining_tasks": [],
+  "blockers": [],
+  "human_actions_pending": [],
+  "decisions": [
+    {
+      "decision": "Rating widget in reader: placed in auto-hide chrome bar (right-aligned)",
+      "rationale": "All reader controls in one place; bar always accessible via hover/scroll",
+      "phase": "2"
+    },
+    {
+      "decision": "pretext NOT activated in Phase 2",
+      "rationale": "CSS custom properties (ch units) are font-aware by definition; no text-measurement API needed for reader preferences",
+      "phase": "2"
+    },
+    {
+      "decision": "Chrome idle timing: 2000ms",
+      "rationale": "Natural reading pause threshold without being too aggressive",
+      "phase": "2"
+    },
+    {
+      "decision": "Dark mode scope: .reader-content only",
+      "rationale": "Chrome bar stays light in dark-mode sessions — prevents jarring contrast jump on bar appear",
+      "phase": "2"
+    }
+  ],
+  "uncommitted_files": [
+    ".planning/phases/02-reading-loop/02-UI-SPEC.md",
+    ".planning/STATE.md"
+  ],
+  "next_action": "Run /gsd:plan-phase 2 — UI-SPEC.md is approved and ready as design context for the planner",
+  "context_notes": "Session was UI design contract creation only. Phase 2 has no PLAN.md files yet. UI-SPEC approved after 2 revision cycles (spacing violations fixed). All 22 CONTEXT.md decisions are reflected in the spec. pretext scaffolded in Phase 1 but deliberately NOT activated in Phase 2 — CSS custom properties are sufficient."
+}
