@@ -298,3 +298,93 @@ class TestReaderRoute:
     def test_reader_response_contains_book_title(self, client):
         resp = client.get("/read/ebooks/jane-austen/pride-and-prejudice")
         assert "Pride and Prejudice" in resp.text
+
+
+# ---------------------------------------------------------------------------
+# Task 2a: Detail page — active Read CTA
+# ---------------------------------------------------------------------------
+
+
+class TestDetailCTA:
+    """Tests for the active Read CTA on the book detail page (D-16)."""
+
+    @pytest.fixture()
+    def client(self, tmp_path, monkeypatch):
+        from fastapi.testclient import TestClient
+
+        app = _make_client(tmp_path, monkeypatch)
+        with TestClient(app, raise_server_exceptions=True) as c:
+            yield c
+
+    def test_detail_no_longer_shows_coming_soon(self, client):
+        resp = client.get("/books/ebooks/jane-austen/pride-and-prejudice")
+        assert "Coming soon" not in resp.text
+
+    def test_detail_has_active_read_link(self, client):
+        resp = client.get("/books/ebooks/jane-austen/pride-and-prejudice")
+        assert 'href="/read/ebooks/jane-austen/pride-and-prejudice"' in resp.text
+
+    def test_detail_read_link_is_not_disabled(self, client):
+        resp = client.get("/books/ebooks/jane-austen/pride-and-prejudice")
+        # Active link must not have aria-disabled
+        assert 'aria-disabled="true"' not in resp.text
+
+
+# ---------------------------------------------------------------------------
+# Task 2b: Reader template structure
+# ---------------------------------------------------------------------------
+
+
+class TestReaderTemplate:
+    """Tests for reader.html template structure and CSS classes."""
+
+    @pytest.fixture()
+    def client(self, tmp_path, monkeypatch):
+        from fastapi.testclient import TestClient
+
+        app = _make_client(tmp_path, monkeypatch)
+
+        import routes.reader as reader_route_mod
+
+        async def fake_get_reader_content(slug: str) -> dict:
+            return {
+                "html": "<main><p>Book content paragraph</p></main>",
+                "toc": [],
+            }
+
+        monkeypatch.setattr(reader_route_mod, "get_reader_content", fake_get_reader_content)
+
+        with TestClient(app, raise_server_exceptions=True) as c:
+            yield c
+
+    def test_reader_has_reader_content_class(self, client):
+        resp = client.get("/read/ebooks/jane-austen/pride-and-prejudice")
+        assert 'class="reader-content"' in resp.text
+
+    def test_reader_has_back_link_to_detail(self, client):
+        resp = client.get("/read/ebooks/jane-austen/pride-and-prejudice")
+        assert 'href="/books/ebooks/jane-austen/pride-and-prejudice"' in resp.text
+
+    def test_reader_has_book_title_in_chrome_bar(self, client):
+        resp = client.get("/read/ebooks/jane-austen/pride-and-prejudice")
+        assert "Pride and Prejudice" in resp.text
+
+    def test_reader_error_state_renders_message(self, tmp_path, monkeypatch):
+        """When proxy raises ValueError, reader renders error message."""
+        from fastapi.testclient import TestClient
+
+        app = _make_client(tmp_path, monkeypatch)
+
+        import routes.reader as reader_route_mod
+
+        async def fake_get_reader_content_error(slug: str) -> dict:
+            raise ValueError("No <main> found")
+
+        monkeypatch.setattr(
+            reader_route_mod, "get_reader_content", fake_get_reader_content_error
+        )
+
+        with TestClient(app, raise_server_exceptions=True) as c:
+            resp = c.get("/read/ebooks/jane-austen/pride-and-prejudice")
+            assert resp.status_code == 200
+            assert "Couldn't load this book" in resp.text
