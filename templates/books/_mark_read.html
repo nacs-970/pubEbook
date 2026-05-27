@@ -1,0 +1,17 @@
+{# Mark as read / Mark as unread toggle partial (D-17, D-09 manual half)
+   Variables required in calling scope:
+     slug      — URL-form slug without leading / (e.g. "ebooks/jane-austen/...")
+     completed — int: 1 if completed, 0 or falsy if not
+
+   HTMX: hx-swap="outerHTML" replaces this button with the updated state.
+   No ID with slug needed — HTMX swaps the trigger element directly.
+
+   UI-SPEC: Detail Page Updates, "Mark as read / Mark as unread" (D-17).
+#}
+<button class="btn btn--secondary book-detail__mark-read-btn"
+        hx-post="/books/{{ slug }}/mark-read"
+        hx-swap="outerHTML"
+        aria-label="{{ 'Mark as unread' if completed else 'Mark as read' }}"
+        type="button">
+  {{ "Mark as unread" if completed else "Mark as read" }}
+</button>

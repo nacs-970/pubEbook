@@ -110,12 +110,17 @@
           <a href="/read/{{ book['slug'][1:] }}" class="btn btn--primary book-detail__read-btn">Read</a>
         {% endif %}
       </div>
-      {# Mark as read/unread toggle (D-17) — added in Plan 04 #}
-
       {# Rating widget (D-11) — primary surface on detail page #}
       <div class="book-detail__rating">
         {% set slug = book['slug'][1:] %}
         {% include "books/_rating.html" %}
+      </div>
+
+      {# Mark as read / Mark as unread toggle (D-17, D-09 manual half) #}
+      <div class="book-detail__mark-read">
+        {% set slug = book['slug'][1:] %}
+        {% set completed = history.completed if history else 0 %}
+        {% include "books/_mark_read.html" %}
       </div>
 
     </div>{# /.book-detail__meta #}

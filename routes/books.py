@@ -230,3 +230,34 @@ async def rate_book(
         "books/_rating.html",
         {"slug": slug, "rating": new_rating},
     )
+
+
+@router.post("/books/{slug:path}/mark-read", response_class=HTMLResponse)
+async def mark_read(request: Request, slug: str) -> HTMLResponse:
+    """Toggle reading_history.completed (D-17, D-09 manual half).
+
+    Returns updated _mark_read.html partial for HTMX outerHTML swap on the button.
+
+    When no reading_history row exists, creates one with completed=1.
+
+    Security:
+      - slug validated via db["books"].get() — unknown slug → 404 (T-02-12)
+    """
+    db = request.app.state.db
+    full_slug = f"/{slug}"
+    try:
+        db["books"].get(full_slug)
+    except NotFoundError:
+        raise HTTPException(status_code=404, detail="Book not found")
+
+    history = get_reading_history_for_book(db, full_slug)
+    current_completed = history.get("completed", 0) if history else 0
+    new_completed = 0 if current_completed else 1  # toggle
+
+    set_completed(db, full_slug, new_completed)
+
+    return templates.TemplateResponse(
+        request,
+        "books/_mark_read.html",
+        {"slug": slug, "completed": new_completed},
+    )
