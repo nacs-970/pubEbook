@@ -13,7 +13,7 @@ Three phases take the project from empty database to a working taste-matched rec
 
 Decimal phases appear between their surrounding integers in numeric order.
 
-- [ ] **Phase 1: Catalog Foundation** - Sync SE catalog and expose browse/detail UI
+- [x] **Phase 1: Catalog Foundation** - Sync SE catalog and expose browse/detail UI
 - [ ] **Phase 2: Reading Loop** - In-app reader, progress persistence, and ratings
 - [ ] **Phase 3: Recommendations** - Embedding engine, homepage recs, and similar books
 
@@ -93,6 +93,6 @@ Phases execute in numeric order: 1 → 2 → 3
 
 | Phase | Plans Complete | Status | Completed |
 |-------|----------------|--------|-----------|
-| 1. Catalog Foundation | 4/4 | Verifying | 2026-05-27 |
+| 1. Catalog Foundation | 4/4 | Complete ✓ | 2026-05-27 |
 | 2. Reading Loop | 0/TBD | Not started | - |
 | 3. Recommendations | 0/TBD | Not started | - |
