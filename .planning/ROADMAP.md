@@ -75,7 +75,7 @@ Plans:
 
 **Wave 2** *(blocked on Wave 1 completion)*
 
-- [ ] 02-02-PLAN.md — Progress tracking: Intersection Observer, sendBeacon, resume on load, detail CTA conditional states
+- [x] 02-02-PLAN.md — Progress tracking: Intersection Observer, sendBeacon, resume on load, detail CTA conditional states
 
 **Wave 3** *(blocked on Wave 2 completion)*
 
@@ -115,5 +115,5 @@ Phases execute in numeric order: 1 → 2 → 3
 | Phase | Plans Complete | Status | Completed |
 |-------|----------------|--------|-----------|
 | 1. Catalog Foundation | 4/4 | Complete ✓ | 2026-05-27 |
-| 2. Reading Loop | 1/5 | In Progress|  |
+| 2. Reading Loop | 2/5 | In Progress|  |
 | 3. Recommendations | 0/TBD | Not started | - |
