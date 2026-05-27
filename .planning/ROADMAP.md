@@ -83,7 +83,7 @@ Plans:
 
 **Wave 4** *(blocked on Wave 3 completion)*
 
-- [ ] 02-04-PLAN.md — Reading history page (/history), mark-read toggle, nav link
+- [x] 02-04-PLAN.md — Reading history page (/history), mark-read toggle, nav link
 
 **Wave 5** *(blocked on Wave 4 completion)*
 
@@ -115,5 +115,5 @@ Phases execute in numeric order: 1 → 2 → 3
 | Phase | Plans Complete | Status | Completed |
 |-------|----------------|--------|-----------|
 | 1. Catalog Foundation | 4/4 | Complete ✓ | 2026-05-27 |
-| 2. Reading Loop | 3/5 | In Progress|  |
+| 2. Reading Loop | 4/5 | In Progress|  |
 | 3. Recommendations | 0/TBD | Not started | - |
