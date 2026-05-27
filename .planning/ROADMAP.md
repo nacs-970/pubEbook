@@ -67,7 +67,28 @@ Plans:
   4. User can rate any book thumbs up or thumbs down from the book detail page
   5. User can update or remove a rating they previously gave
 
-**Plans**: TBD
+**Plans**: 5 plans
+Plans:
+**Wave 1**
+
+- [ ] 02-01-PLAN.md — SE proxy + reader shell: fetch/strip/cache SE HTML, reader route, active Read CTA on detail page
+
+**Wave 2** *(blocked on Wave 1 completion)*
+
+- [ ] 02-02-PLAN.md — Progress tracking: Intersection Observer, sendBeacon, resume on load, detail CTA conditional states
+
+**Wave 3** *(blocked on Wave 2 completion)*
+
+- [ ] 02-03-PLAN.md — Rating system: _rating.html partial, POST /rate, 3 surfaces, browse card badge
+
+**Wave 4** *(blocked on Wave 3 completion)*
+
+- [ ] 02-04-PLAN.md — Reading history page (/history), mark-read toggle, nav link
+
+**Wave 5** *(blocked on Wave 4 completion)*
+
+- [ ] 02-05-PLAN.md — Reader polish: auto-hide chrome, TOC panel, settings panel, 5 reader preferences, POST /reader/settings
+
 **UI hint**: yes
 
 ### Phase 3: Recommendations
@@ -94,5 +115,5 @@ Phases execute in numeric order: 1 → 2 → 3
 | Phase | Plans Complete | Status | Completed |
 |-------|----------------|--------|-----------|
 | 1. Catalog Foundation | 4/4 | Complete ✓ | 2026-05-27 |
-| 2. Reading Loop | 0/TBD | Not started | - |
+| 2. Reading Loop | 0/5 | Not started | - |
 | 3. Recommendations | 0/TBD | Not started | - |
