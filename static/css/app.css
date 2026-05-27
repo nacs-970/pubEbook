@@ -1005,3 +1005,203 @@ a.chip:focus-visible {
 .book-detail__mark-read {
   margin-top: 8px;
 }
+
+/* ============================================================
+   Reader Plan 02-05 — Auto-hide chrome, panels, settings
+   D-01: opacity transition; D-04: TOC panel; D-05: settings panel
+   ============================================================ */
+
+/* Auto-hide chrome bar — opacity transition (D-01) */
+.reader-chrome {
+  transition: opacity 0.3s ease;
+}
+
+/* Idle state — fades chrome bar to low opacity (D-01) */
+.reader-chrome--idle {
+  opacity: 0.15;
+}
+
+/* Progress % in chrome bar (D-02) */
+.reader-chrome__progress {
+  font: 14px/1.4 system-ui, -apple-system, sans-serif;
+  color: #6B6560;
+  flex-shrink: 0;
+}
+
+/* TOC button in chrome bar (D-04) */
+.reader-chrome__toc-btn {
+  background: none;
+  border: none;
+  cursor: pointer;
+  color: #6B6560;
+  font-size: 18px;
+  padding: 8px;
+  flex-shrink: 0;
+  line-height: 1;
+}
+
+.reader-chrome__toc-btn:hover {
+  color: #1A1916;
+}
+
+.reader-chrome__toc-btn:focus-visible {
+  outline: 2px solid #1E3A5F;
+  outline-offset: 2px;
+}
+
+/* Settings gear button in chrome bar (D-05) */
+.reader-chrome__settings-btn {
+  background: none;
+  border: none;
+  cursor: pointer;
+  color: #6B6560;
+  font-size: 16px;
+  padding: 8px;
+  flex-shrink: 0;
+  line-height: 1;
+}
+
+.reader-chrome__settings-btn:hover {
+  color: #1A1916;
+}
+
+.reader-chrome__settings-btn:focus-visible {
+  outline: 2px solid #1E3A5F;
+  outline-offset: 2px;
+}
+
+/* Active state when panel is open */
+.reader-chrome__toc-btn--active,
+.reader-chrome__settings-btn--active {
+  color: #1E3A5F;
+}
+
+/* Slide-in panels — shared base (D-04, D-05) */
+.reader-panel {
+  position: fixed;
+  top: 48px;
+  right: 0;
+  bottom: 0;
+  z-index: 99;
+  background: #FFFFFF;
+  border-left: 1px solid #E5DFD3;
+  padding: 16px;
+  overflow-y: auto;
+  transform: translateX(100%);
+  transition: transform 0.2s ease;
+}
+
+/* Panel open state */
+.reader-panel--open {
+  transform: translateX(0);
+}
+
+/* TOC panel width */
+.reader-panel--toc {
+  width: 260px;
+}
+
+/* Settings panel width */
+.reader-panel--settings {
+  width: 280px;
+}
+
+/* Panel close button */
+.reader-panel__close {
+  position: absolute;
+  top: 8px;
+  right: 8px;
+  width: 32px;
+  height: 32px;
+  background: none;
+  border: none;
+  cursor: pointer;
+  color: #6B6560;
+  font-size: 18px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0;
+}
+
+.reader-panel__close:hover {
+  color: #1A1916;
+}
+
+.reader-panel__close:focus-visible {
+  outline: 2px solid #1E3A5F;
+  outline-offset: 2px;
+}
+
+/* Panel heading */
+.reader-panel__heading {
+  font: 600 14px/1.4 system-ui, -apple-system, sans-serif;
+  color: #1A1916;
+  margin-bottom: 8px;
+  padding-right: 32px; /* clear close button */
+}
+
+/* TOC entry links */
+.reader-panel__toc-entry {
+  display: block;
+  font: 14px/1.4 system-ui, -apple-system, sans-serif;
+  color: #1A1916;
+  padding: 8px 0;
+  border-bottom: 1px solid #E5DFD3;
+  text-decoration: none;
+}
+
+.reader-panel__toc-entry:last-of-type {
+  border-bottom: none;
+}
+
+.reader-panel__toc-entry:hover {
+  background: #F0EBE3;
+  padding-left: 4px;
+}
+
+.reader-panel__toc-entry:focus-visible {
+  outline: 2px solid #1E3A5F;
+  outline-offset: 2px;
+}
+
+/* Settings rows (5 preference rows) */
+.settings-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 16px;
+}
+
+.settings-row:last-of-type {
+  margin-bottom: 0;
+}
+
+.settings-row__label {
+  font: 14px/1.4 system-ui, -apple-system, sans-serif;
+  color: #6B6560;
+  flex-shrink: 0;
+  margin-right: 8px;
+}
+
+.settings-btn-group {
+  display: flex;
+  gap: 4px;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+}
+
+/* Settings toggle buttons — extend .chip base styles (no separate declaration
+   needed; .settings-toggle-btn uses .chip class in the HTML template).
+   This rule handles layout-specific overrides only. */
+.settings-toggle-btn {
+  cursor: pointer;
+}
+
+/* Mobile: panels go full-width on narrow viewports */
+@media (max-width: 639px) {
+  .reader-panel--toc,
+  .reader-panel--settings {
+    width: 100vw;
+  }
+}
