@@ -1,5 +1,5 @@
 """
-Reader route — GET /read/{slug:path}.
+Reader route — GET /read/{slug:path} and POST /reader/settings.
 
 Serves the reader shell for a Standard Ebooks single-page HTML book.
 On first access: proxy fetches SE HTML, strips site chrome, caches locally.
@@ -14,10 +14,12 @@ Security:
   - XSS (T-02-02): book_html is injected via | safe filter. SE is a trusted
     static source (public domain books, no user-generated content, no scripts
     in <main> — SEH-05 verified). Documented as trusted-source in template.
+  - Settings tampering (T-02-15, T-02-16): key validated against allowlist;
+    value validated against per-key allowset. 400 on any unknown key/value.
 """
 import httpx
-from fastapi import APIRouter, HTTPException, Request
-from fastapi.responses import HTMLResponse
+from fastapi import APIRouter, Form, HTTPException, Request
+from fastapi.responses import HTMLResponse, Response
 from fastapi.templating import Jinja2Templates
 from sqlite_utils.db import NotFoundError
 
@@ -96,3 +98,32 @@ async def reader_page(request: Request, slug: str) -> HTMLResponse:
             "rating": rating["value"] if rating else None,
         },
     )
+
+
+@router.post("/reader/settings", response_class=HTMLResponse)
+async def save_reader_setting(
+    request: Request,
+    key: str = Form(...),
+    value: str = Form(...),
+) -> Response:
+    """Persist a single reader preference to the settings table (D-05, D-06).
+
+    Security: key must be in allowlist; value validated per key.
+    T-02-15: unknown key → 400.
+    T-02-16: invalid value for key → 400.
+    """
+    ALLOWED_KEYS: dict[str, set[str]] = {
+        "reader.dark_mode": {"true", "false"},
+        "reader.font_family": {"serif", "sans"},
+        "reader.font_size": {"small", "medium", "large"},
+        "reader.column_width": {"narrow", "medium", "wide"},
+        "reader.line_height": {"compact", "comfortable", "spacious"},
+    }
+    if key not in ALLOWED_KEYS:
+        raise HTTPException(status_code=400, detail="Invalid settings key")
+    if value not in ALLOWED_KEYS[key]:
+        raise HTTPException(status_code=400, detail="Invalid settings value")
+
+    db = request.app.state.db
+    db["settings"].upsert({"key": key, "value": value}, pk="key")
+    return Response(status_code=204)

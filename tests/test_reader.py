@@ -584,3 +584,74 @@ class TestDetailCTAConditional:
         resp = client_completed.get("/books/ebooks/jane-austen/pride-and-prejudice")
         assert resp.status_code == 200
         assert "Read again" in resp.text
+
+
+# ---------------------------------------------------------------------------
+# Plan 02-05 Task 1: POST /reader/settings endpoint
+# ---------------------------------------------------------------------------
+
+
+class TestReaderSettings:
+    """Tests for POST /reader/settings endpoint (D-05, D-06).
+
+    T-02-15: key validated against allowlist — 400 on unknown key.
+    T-02-16: value validated against per-key allowset — 400 on invalid value.
+    Valid request returns 204 and persists to settings table.
+    """
+
+    @pytest.fixture()
+    def client(self, tmp_path, monkeypatch):
+        from fastapi.testclient import TestClient
+
+        app = _make_client(tmp_path, monkeypatch)
+        with TestClient(app, raise_server_exceptions=True) as c:
+            yield c
+
+    def test_settings_valid(self, client):
+        """POST /reader/settings with valid key/value returns 204."""
+        resp = client.post(
+            "/reader/settings",
+            data={"key": "reader.font_size", "value": "large"},
+        )
+        assert resp.status_code == 204
+
+    def test_settings_valid_persists(self, client, tmp_path):
+        """POST /reader/settings persists value to settings table."""
+        from sqlite_utils import Database
+
+        client.post(
+            "/reader/settings",
+            data={"key": "reader.font_size", "value": "large"},
+        )
+        db = Database(tmp_path / "pubebook.db")
+        row = db["settings"].get("reader.font_size")
+        assert row["value"] == "large"
+
+    def test_settings_invalid_key(self, client):
+        """POST /reader/settings with unknown key returns 400 (T-02-15)."""
+        resp = client.post(
+            "/reader/settings",
+            data={"key": "reader.unknown", "value": "large"},
+        )
+        assert resp.status_code == 400
+
+    def test_settings_invalid_value(self, client):
+        """POST /reader/settings with out-of-allowlist value returns 400 (T-02-16)."""
+        resp = client.post(
+            "/reader/settings",
+            data={"key": "reader.font_size", "value": "huge"},
+        )
+        assert resp.status_code == 400
+
+    def test_settings_all_valid_keys(self, client):
+        """POST /reader/settings accepts all 5 allowlisted keys."""
+        cases = [
+            ("reader.dark_mode", "true"),
+            ("reader.font_family", "sans"),
+            ("reader.font_size", "small"),
+            ("reader.column_width", "wide"),
+            ("reader.line_height", "spacious"),
+        ]
+        for key, value in cases:
+            resp = client.post("/reader/settings", data={"key": key, "value": value})
+            assert resp.status_code == 204, f"Expected 204 for key={key} value={value}"

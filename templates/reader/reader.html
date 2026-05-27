@@ -16,11 +16,17 @@
   data-column-width="{{ prefs.column_width if prefs else 'medium' }}"
   data-line-height="{{ prefs.line_height if prefs else 'comfortable' }}">
 
-  {# Chrome bar — static in Plan 01; auto-hide JS added in Plan 05 per D-01 #}
+  {# Chrome bar — auto-hide JS added in Plan 05 per D-01.
+     Element order (left→right): Back, Title, Progress %, TOC button, Settings gear, Rating. #}
   <header class="reader-chrome" role="banner">
     <a href="/books/{{ slug }}" class="reader-chrome__back" aria-label="Back to book detail">&#x2190; Back</a>
     <span class="reader-chrome__title">{{ book.title }}</span>
-    {# TOC button and settings gear added in Plan 05 #}
+    <span class="reader-chrome__progress" id="progress-display">0%</span>
+    {# TOC button — hidden when book has no TOC entries (D-04) #}
+    {% if toc %}
+    <button id="toc-btn" class="reader-chrome__toc-btn" aria-label="Table of Contents" aria-expanded="false">&#x2261;</button>
+    {% endif %}
+    <button id="settings-btn" class="reader-chrome__settings-btn" aria-label="Reader settings" aria-expanded="false">&#x2699;</button>
     {# Rating widget — compact, in chrome bar (D-11 surface 2, per UI-SPEC decision) #}
     {% if slug and rating is defined %}
     <div class="reader-chrome__rating">
@@ -28,6 +34,84 @@
     </div>
     {% endif %}
   </header>
+
+  {# TOC panel — slide-in from right, only rendered when book has TOC entries #}
+  {% if toc %}
+  <div id="toc-panel" class="reader-panel reader-panel--toc" role="dialog" aria-label="Table of Contents" aria-hidden="true">
+    <button class="reader-panel__close" id="toc-panel-close" aria-label="Close table of contents">&#x00D7;</button>
+    <p class="reader-panel__heading">Chapters</p>
+    {% for entry in toc %}
+    <a href="{{ entry.href }}" class="reader-panel__toc-entry">{{ entry.text }}</a>
+    {% endfor %}
+  </div>
+  {% endif %}
+
+  {# Settings panel — slide-in from right (D-05) #}
+  <div id="settings-panel" class="reader-panel reader-panel--settings" role="dialog" aria-label="Reader settings" aria-hidden="true">
+    <button class="reader-panel__close" id="settings-panel-close" aria-label="Close reader settings">&#x00D7;</button>
+    <p class="reader-panel__heading">Reader settings</p>
+
+    {# Row 1: Theme #}
+    <div class="settings-row">
+      <span class="settings-row__label">Theme</span>
+      <div class="settings-btn-group">
+        <button class="settings-toggle-btn {% if prefs and prefs.dark_mode == 'false' %}chip chip--active{% else %}chip{% endif %}"
+                data-key="reader.dark_mode" data-value="false">Light</button>
+        <button class="settings-toggle-btn {% if prefs and prefs.dark_mode == 'true' %}chip chip--active{% else %}chip{% endif %}"
+                data-key="reader.dark_mode" data-value="true">Dark</button>
+      </div>
+    </div>
+
+    {# Row 2: Font #}
+    <div class="settings-row">
+      <span class="settings-row__label">Font</span>
+      <div class="settings-btn-group">
+        <button class="settings-toggle-btn {% if not prefs or prefs.font_family == 'serif' %}chip chip--active{% else %}chip{% endif %}"
+                data-key="reader.font_family" data-value="serif">Serif</button>
+        <button class="settings-toggle-btn {% if prefs and prefs.font_family == 'sans' %}chip chip--active{% else %}chip{% endif %}"
+                data-key="reader.font_family" data-value="sans">Sans</button>
+      </div>
+    </div>
+
+    {# Row 3: Size #}
+    <div class="settings-row">
+      <span class="settings-row__label">Size</span>
+      <div class="settings-btn-group">
+        <button class="settings-toggle-btn {% if prefs and prefs.font_size == 'small' %}chip chip--active{% else %}chip{% endif %}"
+                data-key="reader.font_size" data-value="small">S</button>
+        <button class="settings-toggle-btn {% if not prefs or prefs.font_size == 'medium' %}chip chip--active{% else %}chip{% endif %}"
+                data-key="reader.font_size" data-value="medium">M</button>
+        <button class="settings-toggle-btn {% if prefs and prefs.font_size == 'large' %}chip chip--active{% else %}chip{% endif %}"
+                data-key="reader.font_size" data-value="large">L</button>
+      </div>
+    </div>
+
+    {# Row 4: Width #}
+    <div class="settings-row">
+      <span class="settings-row__label">Width</span>
+      <div class="settings-btn-group">
+        <button class="settings-toggle-btn {% if prefs and prefs.column_width == 'narrow' %}chip chip--active{% else %}chip{% endif %}"
+                data-key="reader.column_width" data-value="narrow">Narrow</button>
+        <button class="settings-toggle-btn {% if not prefs or prefs.column_width == 'medium' %}chip chip--active{% else %}chip{% endif %}"
+                data-key="reader.column_width" data-value="medium">Medium</button>
+        <button class="settings-toggle-btn {% if prefs and prefs.column_width == 'wide' %}chip chip--active{% else %}chip{% endif %}"
+                data-key="reader.column_width" data-value="wide">Wide</button>
+      </div>
+    </div>
+
+    {# Row 5: Spacing #}
+    <div class="settings-row">
+      <span class="settings-row__label">Spacing</span>
+      <div class="settings-btn-group">
+        <button class="settings-toggle-btn {% if prefs and prefs.line_height == 'compact' %}chip chip--active{% else %}chip{% endif %}"
+                data-key="reader.line_height" data-value="compact">Compact</button>
+        <button class="settings-toggle-btn {% if not prefs or prefs.line_height == 'comfortable' %}chip chip--active{% else %}chip{% endif %}"
+                data-key="reader.line_height" data-value="comfortable">Comfortable</button>
+        <button class="settings-toggle-btn {% if prefs and prefs.line_height == 'spacious' %}chip chip--active{% else %}chip{% endif %}"
+                data-key="reader.line_height" data-value="spacious">Spacious</button>
+      </div>
+    </div>
+  </div>
 
   {% if error %}
   {# Error state per UI-SPEC copywriting contract #}
@@ -52,7 +136,8 @@
   {# HTMX core — required for rating widget and other HTMX interactions.
      pretext and htmx-ext-sse are NOT included here per Q4 resolution (deferred). #}
   <script src="https://unpkg.com/htmx.org@2.0.4"></script>
-  {# reader.js — progress tracking, resume on load, auto-complete (Plan 02) #}
+  {# reader.js — progress tracking, resume on load, auto-complete (Plan 02)
+     + reader prefs apply, auto-hide chrome, TOC panel, settings panel (Plan 05) #}
   <script src="/static/js/reader.js"></script>
 </body>
 </html>
