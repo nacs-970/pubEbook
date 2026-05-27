@@ -79,7 +79,7 @@ Plans:
 
 **Wave 3** *(blocked on Wave 2 completion)*
 
-- [ ] 02-03-PLAN.md — Rating system: _rating.html partial, POST /rate, 3 surfaces, browse card badge
+- [x] 02-03-PLAN.md — Rating system: _rating.html partial, POST /rate, 3 surfaces, browse card badge
 
 **Wave 4** *(blocked on Wave 3 completion)*
 
@@ -115,5 +115,5 @@ Phases execute in numeric order: 1 → 2 → 3
 | Phase | Plans Complete | Status | Completed |
 |-------|----------------|--------|-----------|
 | 1. Catalog Foundation | 4/4 | Complete ✓ | 2026-05-27 |
-| 2. Reading Loop | 2/5 | In Progress|  |
+| 2. Reading Loop | 3/5 | In Progress|  |
 | 3. Recommendations | 0/TBD | Not started | - |
