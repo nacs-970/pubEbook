@@ -3,9 +3,9 @@ gsd_state_version: 1.0
 milestone: v1.0
 milestone_name: milestone
 status: in_progress
-stopped_at: "Phase 1 complete — browser pass #2 passed all 5 behaviors"
+stopped_at: "Phase 2 context gathered — ready to plan"
 last_updated: "2026-05-27T00:00:00.000Z"
-last_activity: 2026-05-27 -- Phase 1 COMPLETE (all 5 browser behaviors verified, cover caching added)
+last_activity: 2026-05-27 -- Phase 2 context gathered (22 decisions: reader chrome, progress, ratings, history)
 progress:
   total_phases: 3
   completed_phases: 1
@@ -25,10 +25,10 @@ See: .planning/PROJECT.md (updated 2026-05-26)
 
 ## Current Position
 
-Phase: 1 (catalog-foundation) — COMPLETE ✓
-Plan: 4 of 4 (all plans complete)
-Status: Phase 1 fully verified — 6/6 automated + 5/5 browser behaviors PASSED
-Last activity: 2026-05-27 -- Phase 1 COMPLETE; cover caching added; ready to plan Phase 2
+Phase: 2 (reading-loop) — Context gathered, ready to plan
+Plan: 0 of TBD
+Status: CONTEXT.md written — 22 decisions captured
+Last activity: 2026-05-27 -- Phase 2 context gathered; ready for /gsd:plan-phase 2
 
 Progress: [███░░░░░░░] 33%
 
@@ -82,5 +82,5 @@ None yet.
 ## Session Continuity
 
 Last session: 2026-05-27
-Stopped at: Phase 1 complete. Next: plan Phase 2 (reading loop)
-Resume file: none
+Stopped at: Phase 2 context gathered. Next: /gsd:plan-phase 2
+Resume file: .planning/phases/02-reading-loop/02-CONTEXT.md
