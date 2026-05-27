@@ -20,7 +20,13 @@
   <header class="reader-chrome" role="banner">
     <a href="/books/{{ slug }}" class="reader-chrome__back" aria-label="Back to book detail">&#x2190; Back</a>
     <span class="reader-chrome__title">{{ book.title }}</span>
-    {# TOC button, settings gear, rating widget added in Plans 03 and 05 #}
+    {# TOC button and settings gear added in Plan 05 #}
+    {# Rating widget — compact, in chrome bar (D-11 surface 2, per UI-SPEC decision) #}
+    {% if slug and rating is defined %}
+    <div class="reader-chrome__rating">
+      {% include "books/_rating.html" %}
+    </div>
+    {% endif %}
   </header>
 
   {% if error %}
