@@ -1035,26 +1035,21 @@ These are verified facts that directly affect implementation decisions:
 
 ---
 
-## Open Questions
+## Open Questions (RESOLVED)
 
-1. **reader.html serves stripped `<main>` as raw HTML injection — XSS risk?**
+1. **reader.html serves stripped `<main>` as raw HTML injection — XSS risk?** (RESOLVED)
    - What we know: SE is a trusted source (public domain books, no user-generated content). The `<main>` content from SE is static text/XHTML.
-   - What's unclear: Whether Jinja2 auto-escaping should be disabled for the book HTML injection (`{{ book_html | safe }}`).
-   - Recommendation: Use `| safe` filter for the book HTML — SE is a trusted static content source. Document as trusted-source injection in the route handler. ASVS Level 1 does not prohibit trusted-source HTML injection.
+   - Resolution: Use `| safe` filter for the book HTML — SE is a trusted static content source. Documented as trusted-source injection in the route handler. ASVS Level 1 does not prohibit trusted-source HTML injection.
 
-2. **Progress save endpoint: JSON body vs form-encoded?**
+2. **Progress save endpoint: JSON body vs form-encoded?** (RESOLVED)
    - What we know: `navigator.sendBeacon` sends `Content-Type: text/plain` by default when passed a string; this requires a Blob wrapper for JSON. Alternatively, sendBeacon accepts a `FormData` object natively, which FastAPI reads as `Form(...)` parameters.
-   - What's unclear: Which approach is cleaner in this stack.
-   - Recommendation: Use `FormData` + FastAPI `Form(...)` parameters for the progress endpoint. This avoids the Blob wrapper, works with sendBeacon natively, and is consistent with the HTMX form POST pattern already used for ratings. Send: `const fd = new FormData(); fd.append("progress_pct", pct); fd.append("anchor_id", currentAnchorId ?? ""); navigator.sendBeacon(url, fd);`
+   - Resolution: Use `FormData` + FastAPI `Form(...)` parameters. Avoids Blob wrapper, works natively with sendBeacon, consistent with HTMX form POST pattern.
 
-3. **Mark-read toggle on detail page: HTMX POST or full page reload?**
-   - What we know: D-17 says "HTMX swap." Pattern established in Phase 1.
-   - Recommendation: HTMX POST to `/books/{slug}/mark-read`, returns updated CTA area partial (same pattern as rating widget).
+3. **Mark-read toggle on detail page: HTMX POST or full page reload?** (RESOLVED)
+   - Resolution: HTMX POST to `/books/{slug}/mark-read`, returns updated partial (outerHTML swap).
 
-4. **pretext (D-18 from Phase 1) — Phase 2 activation decision**
-   - What we know: Phase 1 CONTEXT.md D-18 mandates pretext globally; Phase 1 research explicitly deferred actual use to Phase 2, naming the reader as the first text-measurement surface. `pretext` v0.0.7 is already scaffolded in `base.html`. CSS custom properties cover all visible reader preferences (font-size, line-height, column width) without pretext.
-   - What's unclear: Does Phase 2 wire pretext to the reading column for font-metric-aware layout (e.g., measuring actual rendered column width), or is CSS custom properties sufficient and pretext formally deferred to a later phase?
-   - Recommendation: User should confirm. If pretext layout measurement is required in Phase 2, it belongs in the reader Wave tasks. If deferred, D-18 scope should be updated formally so Phase 3 planning knows to pick it up.
+4. **pretext (D-18 from Phase 1) — Phase 2 activation decision** (RESOLVED — DEFERRED)
+   - Resolution: pretext is NOT activated in Phase 2. CSS ch units are font-aware by definition — `max-width: var(--reader-column-width)` using ch units already accounts for the current font's character width. No text-measurement API is needed for the five reader preference options (theme, font, size, width, spacing). pretext activation is formally deferred beyond Phase 2. Plans must NOT include a `<script>` tag for pretext in reader.html.
 
 ---
 
