@@ -26,6 +26,7 @@ from config import DATA_DIR, DB_PATH
 from db.schema import init_schema
 from db.queries import book_count, get_setting
 from routes.books import router as books_router
+from routes.history import router as history_router
 from routes.reader import router as reader_router
 from routes.settings import router as settings_router
 from routes.sync import router as sync_router
@@ -114,6 +115,7 @@ app.mount(
 templates = Jinja2Templates(directory="templates")
 
 app.include_router(books_router)
+app.include_router(history_router)
 app.include_router(reader_router)
 app.include_router(settings_router)
 app.include_router(sync_router)

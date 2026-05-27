@@ -1,0 +1,63 @@
+{% extends "base.html" %}
+
+{% block content %}
+{# -----------------------------------------------------------------------
+   Reading history page — D-18, D-19, D-20, D-21, D-22
+
+   Card grid of all started/completed books, ordered by last_read_at DESC.
+   Each card has dual navigation links:
+     - Cover + progress area → /read/{slug}[#anchor] (resume reading)
+     - Title → /books/{slug} (detail page)
+
+   Empty state shown when no books have been started.
+   ----------------------------------------------------------------------- #}
+<h1 class="page-heading">Reading History</h1>
+
+{% if history | length == 0 %}
+{# Empty state — UI-SPEC copywriting contract #}
+<div class="empty-state" role="status" aria-live="polite">
+  <p class="empty-state__heading">You haven't started any books yet.</p>
+  <p class="empty-state__body">Open a book from the catalog and start reading — it will appear here.</p>
+  <a href="/" class="btn btn--primary empty-state__cta">Browse the catalog</a>
+</div>
+{% else %}
+<div class="book-grid" aria-label="Reading history">
+  {% for book in history %}
+  <article class="book-card">
+    {# Cover + progress area → reader at saved anchor (D-21) #}
+    <a href="/read/{{ book.slug[1:] }}{% if book.anchor_id %}#{{ book.anchor_id }}{% endif %}"
+       class="book-card__reader-link"
+       aria-label="Continue reading {{ book.title }}">
+      {% if book.cover_url %}
+      <img src="{{ book.cover_url }}" alt="{{ book.title }}" class="book-card__cover"
+           onerror="this.style.display='none'">
+      {% endif %}
+      {# Progress area (D-20): Completed badge or progress bar #}
+      <div class="book-card__progress">
+        {% if book.completed %}
+          <span class="book-card__badge">Completed</span>
+        {% else %}
+          <div class="book-card__progress-bar">
+            <div class="book-card__progress-fill"
+                 style="width: {{ (book.progress_pct * 100) | int if book.progress_pct else 0 }}%"></div>
+          </div>
+          <span class="book-card__progress-pct">{{ (book.progress_pct * 100) | int if book.progress_pct else 0 }}%</span>
+        {% endif %}
+      </div>
+    </a>
+    {# Title → detail page (sibling <a>, NOT nested — D-21, RESEARCH Pattern 10) #}
+    <a href="/books/{{ book.slug[1:] }}" class="book-card__title-link">
+      <h3 class="book-card__title">{{ book.title }}</h3>
+    </a>
+    <p class="book-card__author">{{ book.author }}</p>
+    {# Last-read date — UI-SPEC: "Last read YYYY-MM-DD" format #}
+    <p class="book-card__last-read">Last read {{ book.last_read_at[:10] }}</p>
+    {# Rating widget (D-11 surface 3 — history card) #}
+    {% set slug = book.slug[1:] %}
+    {% set rating = book.rating_value %}
+    {% include "books/_rating.html" %}
+  </article>
+  {% endfor %}
+</div>
+{% endif %}
+{% endblock %}
