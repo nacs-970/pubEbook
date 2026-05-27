@@ -1,12 +1,16 @@
 """
 Tests for Plan 02-01: SE proxy reader route, schema extensions, and detail CTA.
+Tests for Plan 02-02: Progress/complete endpoints and CTA conditional states.
 
-Organised in five test classes:
-  TestSchemaExtension  — init_schema gains ratings table + anchor_id column (idempotent)
-  TestProxyCache       — get_reader_content returns from cache, no network on hit
-  TestReaderRoute      — GET /read/{slug} returns 200; 404 on missing slug
-  TestDetailCTA        — detail page shows active Read link, not "Coming soon"
-  TestReaderTemplate   — reader template renders .reader-content div, error state
+Organised in seven test classes:
+  TestSchemaExtension      — init_schema gains ratings table + anchor_id column (idempotent)
+  TestProxyCache           — get_reader_content returns from cache, no network on hit
+  TestReaderRoute          — GET /read/{slug} returns 200; 404 on missing slug
+  TestDetailCTA            — detail page shows active Read link, not "Coming soon"
+  TestReaderTemplate       — reader template renders .reader-content div, error state
+  TestProgressEndpoints    — POST /books/{slug}/progress returns 204, upserts history row
+  TestCompleteEndpoint     — POST /books/{slug}/complete sets completed=1, returns 204
+  TestDetailCTAConditional — detail page CTA reflects reading state (Read/Continue/Read again)
 
 DB seeding happens BEFORE TestClient opens (before lifespan runs).
 The proxy is always mocked — no live SE fetches in tests.
@@ -388,3 +392,195 @@ class TestReaderTemplate:
             resp = c.get("/read/ebooks/jane-austen/pride-and-prejudice")
             assert resp.status_code == 200
             assert "Couldn't load this book" in resp.text
+
+
+# ---------------------------------------------------------------------------
+# Plan 02-02 Task 1: Progress endpoints (POST /books/{slug}/progress)
+# ---------------------------------------------------------------------------
+
+
+class TestProgressEndpoints:
+    """Tests for POST /books/{slug}/progress endpoint (D-08)."""
+
+    @pytest.fixture()
+    def client(self, tmp_path, monkeypatch):
+        from fastapi.testclient import TestClient
+
+        app = _make_client(tmp_path, monkeypatch)
+        with TestClient(app, raise_server_exceptions=True) as c:
+            yield c
+
+    def test_progress_returns_204(self, client):
+        """POST /books/{slug}/progress with valid data returns 204."""
+        resp = client.post(
+            "/books/ebooks/jane-austen/pride-and-prejudice/progress",
+            data={"progress_pct": "0.45", "anchor_id": "chapter-5"},
+        )
+        assert resp.status_code == 204
+
+    def test_progress_upserts_reading_history(self, client, tmp_path):
+        """POST /books/{slug}/progress creates a reading_history row."""
+        from sqlite_utils import Database
+        client.post(
+            "/books/ebooks/jane-austen/pride-and-prejudice/progress",
+            data={"progress_pct": "0.45", "anchor_id": "chapter-5"},
+        )
+        db = Database(tmp_path / "pubebook.db")
+        row = db["reading_history"].get("/ebooks/jane-austen/pride-and-prejudice")
+        assert abs(row["progress_pct"] - 0.45) < 0.0001
+        assert row["anchor_id"] == "chapter-5"
+
+    def test_progress_clamps_over_100_pct(self, client, tmp_path):
+        """POST /books/{slug}/progress with progress_pct=1.5 clamps to 1.0."""
+        from sqlite_utils import Database
+        client.post(
+            "/books/ebooks/jane-austen/pride-and-prejudice/progress",
+            data={"progress_pct": "1.5"},
+        )
+        db = Database(tmp_path / "pubebook.db")
+        row = db["reading_history"].get("/ebooks/jane-austen/pride-and-prejudice")
+        assert row["progress_pct"] == 1.0
+
+    def test_progress_returns_404_for_unknown_slug(self, client):
+        """POST /books/{slug}/progress returns 404 for a non-existent book."""
+        resp = client.post(
+            "/books/ebooks/nobody/nonexistent/progress",
+            data={"progress_pct": "0.5"},
+        )
+        assert resp.status_code == 404
+
+
+# ---------------------------------------------------------------------------
+# Plan 02-02 Task 1: Complete endpoint (POST /books/{slug}/complete)
+# ---------------------------------------------------------------------------
+
+
+class TestCompleteEndpoint:
+    """Tests for POST /books/{slug}/complete endpoint (D-09)."""
+
+    @pytest.fixture()
+    def client(self, tmp_path, monkeypatch):
+        from fastapi.testclient import TestClient
+
+        app = _make_client(tmp_path, monkeypatch)
+        with TestClient(app, raise_server_exceptions=True) as c:
+            yield c
+
+    def test_complete_returns_204(self, client):
+        """POST /books/{slug}/complete returns 204."""
+        resp = client.post(
+            "/books/ebooks/jane-austen/pride-and-prejudice/complete"
+        )
+        assert resp.status_code == 204
+
+    def test_complete_sets_completed_flag(self, client, tmp_path):
+        """POST /books/{slug}/complete sets reading_history.completed=1."""
+        from sqlite_utils import Database
+        client.post(
+            "/books/ebooks/jane-austen/pride-and-prejudice/complete"
+        )
+        db = Database(tmp_path / "pubebook.db")
+        row = db["reading_history"].get("/ebooks/jane-austen/pride-and-prejudice")
+        assert row["completed"] == 1
+
+    def test_complete_returns_404_for_unknown_slug(self, client):
+        """POST /books/{slug}/complete returns 404 for a non-existent book."""
+        resp = client.post("/books/ebooks/nobody/nonexistent/complete")
+        assert resp.status_code == 404
+
+
+# ---------------------------------------------------------------------------
+# Plan 02-02 Task 1: Detail CTA conditional states
+# ---------------------------------------------------------------------------
+
+
+class TestDetailCTAConditional:
+    """Tests for the three-state Read CTA on book detail page (D-16)."""
+
+    @pytest.fixture()
+    def client_no_history(self, tmp_path, monkeypatch):
+        """Client with no reading_history row — unstarted state."""
+        from fastapi.testclient import TestClient
+
+        app = _make_client(tmp_path, monkeypatch)
+        with TestClient(app, raise_server_exceptions=True) as c:
+            yield c
+
+    @pytest.fixture()
+    def client_in_progress(self, tmp_path, monkeypatch):
+        """Client with in-progress reading_history row (progress_pct=0.5, completed=0)."""
+        from fastapi.testclient import TestClient
+        from sqlite_utils import Database
+
+        monkeypatch.setenv("PUBEBOOK_DATA_DIR", str(tmp_path))
+        import importlib
+        import config as config_mod
+        importlib.reload(config_mod)
+        from db.schema import init_schema
+        db = Database(tmp_path / "pubebook.db")
+        init_schema(db)
+        _seed_book(db)
+        _seed_reading_history(
+            db,
+            "/ebooks/jane-austen/pride-and-prejudice",
+            progress_pct=0.5,
+            anchor_id="chapter-5",
+            completed=0,
+        )
+        db.close()
+
+        import main as main_mod
+        importlib.reload(main_mod)
+        with TestClient(main_mod.app, raise_server_exceptions=True) as c:
+            yield c
+
+    @pytest.fixture()
+    def client_completed(self, tmp_path, monkeypatch):
+        """Client with completed reading_history row (completed=1)."""
+        from fastapi.testclient import TestClient
+        from sqlite_utils import Database
+
+        monkeypatch.setenv("PUBEBOOK_DATA_DIR", str(tmp_path))
+        import importlib
+        import config as config_mod
+        importlib.reload(config_mod)
+        from db.schema import init_schema
+        db = Database(tmp_path / "pubebook.db")
+        init_schema(db)
+        _seed_book(db)
+        _seed_reading_history(
+            db,
+            "/ebooks/jane-austen/pride-and-prejudice",
+            progress_pct=1.0,
+            anchor_id=None,
+            completed=1,
+        )
+        db.close()
+
+        import main as main_mod
+        importlib.reload(main_mod)
+        with TestClient(main_mod.app, raise_server_exceptions=True) as c:
+            yield c
+
+    def test_cta_shows_read_when_unstarted(self, client_no_history):
+        """Detail page shows 'Read' CTA when no reading_history row exists."""
+        resp = client_no_history.get("/books/ebooks/jane-austen/pride-and-prejudice")
+        assert resp.status_code == 200
+        assert ">Read<" in resp.text
+
+    def test_cta_shows_continue_reading_when_in_progress(self, client_in_progress):
+        """Detail page shows 'Continue reading' CTA when progress > 0 and not completed."""
+        resp = client_in_progress.get("/books/ebooks/jane-austen/pride-and-prejudice")
+        assert resp.status_code == 200
+        assert "Continue reading" in resp.text
+
+    def test_cta_continue_reading_has_anchor_fragment(self, client_in_progress):
+        """'Continue reading' link includes the saved anchor fragment."""
+        resp = client_in_progress.get("/books/ebooks/jane-austen/pride-and-prejudice")
+        assert "#chapter-5" in resp.text
+
+    def test_cta_shows_read_again_when_completed(self, client_completed):
+        """Detail page shows 'Read again' CTA when reading_history.completed=1."""
+        resp = client_completed.get("/books/ebooks/jane-austen/pride-and-prejudice")
+        assert resp.status_code == 200
+        assert "Read again" in resp.text
