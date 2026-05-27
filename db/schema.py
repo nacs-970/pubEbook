@@ -65,6 +65,25 @@ def init_schema(db: Database) -> None:
         if_not_exists=True,
     )
 
+    # Ratings — one rating per book (PK = book_slug), D-15.
+    # value TEXT "up" or "down"; rated_at ISO datetime.
+    db["ratings"].create(
+        {
+            "book_slug": str,   # FK → books.slug (full path, e.g. "/ebooks/...")
+            "value": str,       # "up" or "down"
+            "rated_at": str,    # ISO datetime
+        },
+        pk="book_slug",
+        if_not_exists=True,
+    )
+
+    # reading_history.anchor_id — added in Phase 2 for resume behavior (D-10).
+    # Idempotent: check column presence before calling add_column.
+    # add_column() does NOT accept if_not_exists in sqlite-utils 3.39 — use
+    # columns_dict check instead (RESEARCH Pattern 7, Assumption A3, Pitfall 4).
+    if "anchor_id" not in db["reading_history"].columns_dict:
+        db["reading_history"].add_column("anchor_id", str)
+
     # Indexes for CAT-03 sort performance.
     db["books"].create_index(["reading_ease"], if_not_exists=True)
     db["books"].create_index(["word_count"], if_not_exists=True)

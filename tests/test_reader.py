@@ -14,7 +14,7 @@ The proxy is always mocked — no live SE fetches in tests.
 import importlib
 import json
 from pathlib import Path
-from unittest.mock import AsyncMock
+from unittest.mock import AsyncMock, MagicMock
 
 import pytest
 from sqlite_utils import Database
@@ -203,9 +203,7 @@ class TestProxyCache:
         monkeypatch.setattr(httpx, "AsyncClient", lambda **kwargs: mock_client)
 
         import asyncio
-        result = asyncio.get_event_loop().run_until_complete(
-            proxy_mod.get_reader_content(slug)
-        )
+        result = asyncio.run(proxy_mod.get_reader_content(slug))
 
         assert "html" in result
         assert "toc" in result
@@ -230,9 +228,9 @@ class TestProxyCache:
 </body></html>"""
 
         import httpx
-        mock_response = AsyncMock()
+        mock_response = MagicMock()
         mock_response.text = fake_html
-        mock_response.raise_for_status = AsyncMock()
+        mock_response.raise_for_status = MagicMock()
 
         mock_client = AsyncMock()
         mock_client.__aenter__ = AsyncMock(return_value=mock_client)
@@ -241,9 +239,7 @@ class TestProxyCache:
         monkeypatch.setattr(httpx, "AsyncClient", lambda **kwargs: mock_client)
 
         import asyncio
-        result = asyncio.get_event_loop().run_until_complete(
-            proxy_mod.get_reader_content(slug)
-        )
+        result = asyncio.run(proxy_mod.get_reader_content(slug))
 
         assert "html" in result
         assert "toc" in result
