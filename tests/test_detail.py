@@ -107,14 +107,14 @@ class TestBookDetail:
         resp = client.get("/books/ebooks/jane-austen/pride-and-prejudice")
         assert "A long description of the book covering many themes." in resp.text
 
-    def test_detail_contains_read_cta_disabled(self, client):
+    def test_detail_contains_read_cta_active(self, client):
         resp = client.get("/books/ebooks/jane-austen/pride-and-prejudice")
-        # The disabled Read CTA must contain the exact copy (D-15)
-        assert "Coming soon" in resp.text
-        # It must NOT be a link (no href="/read...")
-        assert 'href="/read' not in resp.text.lower()
-        # aria-disabled must be present
-        assert 'aria-disabled="true"' in resp.text
+        # Plan 02-01 (D-16): disabled CTA replaced with active Read link
+        assert "Coming soon" not in resp.text
+        # Must be an active anchor with href="/read/..."
+        assert 'href="/read/ebooks/jane-austen/pride-and-prejudice"' in resp.text
+        # Must NOT have aria-disabled (it's a real link now)
+        assert 'aria-disabled="true"' not in resp.text
 
     def test_detail_subject_chips_link_to_browse(self, client):
         resp = client.get("/books/ebooks/jane-austen/pride-and-prejudice")

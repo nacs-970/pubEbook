@@ -703,3 +703,130 @@ a.chip:focus-visible {
   font-weight: 400;
   color: #6B6560;
 }
+
+/* ============================================================
+   Reader — Plan 02-01 (READ-01)
+   Chrome bar, reading area, content typography, error state.
+   CSS custom properties let Plan 05 JS toggle reader preferences.
+   ============================================================ */
+
+/* Chrome bar — fixed top strip with Back link + book title.
+   Auto-hide JS (D-01) added in Plan 05; static opacity here. */
+.reader-chrome {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  z-index: 100;
+  height: 48px;
+  background: #FFFFFF;
+  border-bottom: 1px solid #E5DFD3;
+  display: flex;
+  align-items: center;
+  padding: 0 16px;
+  gap: 16px;
+}
+
+.reader-chrome__back {
+  font: 14px/1.4 system-ui, -apple-system, sans-serif;
+  color: #1E3A5F;
+  text-decoration: none;
+  flex-shrink: 0;
+  padding: 8px 0;
+}
+
+.reader-chrome__back:hover {
+  text-decoration: underline;
+}
+
+.reader-chrome__title {
+  font: 14px/1.4 system-ui, -apple-system, sans-serif;
+  color: #1A1916;
+  flex: 1;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* Reading area — full-height container with top padding to clear chrome bar */
+.reader-area {
+  padding-top: 64px;
+  background: var(--reader-bg, #FAF7F2);
+  min-height: 100vh;
+}
+
+/* Reading content — typography with CSS custom property overrides.
+   Custom properties set by Plan 05 JS from data-* body attributes. */
+.reader-content {
+  font-family: var(--reader-font-family, Georgia, 'Palatino Linotype', serif);
+  font-size: var(--reader-font-size, 1.125rem);
+  line-height: var(--reader-line-height, 1.7);
+  max-width: var(--reader-column-width, 65ch);
+  color: var(--reader-fg, #1A1916);
+  background: var(--reader-bg, #FAF7F2);
+  margin: 0 auto;
+  padding: 2rem 1rem 4rem;
+}
+
+/* SE content element styles — scoped to .reader-content */
+.reader-content p {
+  margin-bottom: 1em;
+}
+
+.reader-content h2 {
+  font-size: 1.25em;
+  font-weight: 600;
+  margin: 1.5em 0 0.5em;
+  line-height: 1.2;
+}
+
+.reader-content h3 {
+  font-size: 1.1em;
+  font-weight: 600;
+  margin: 1.25em 0 0.5em;
+  line-height: 1.2;
+}
+
+.reader-content blockquote {
+  margin: 1em 0 1em 2em;
+  color: #6B6560;
+}
+
+.reader-content a {
+  color: var(--reader-link, #1E3A5F);
+  text-decoration: underline;
+}
+
+.reader-content section {
+  margin-bottom: 2em;
+}
+
+/* Reader error state — when proxy fails to fetch SE HTML */
+.reader-error {
+  max-width: 65ch;
+  margin: 80px auto;
+  padding: 2rem;
+  text-align: center;
+}
+
+.reader-error__heading {
+  font: 600 20px/1.2 'Iowan Old Style', 'Palatino Linotype', Georgia, serif;
+  margin-bottom: 1rem;
+}
+
+.reader-error__body {
+  font: 16px/1.5 'Iowan Old Style', 'Palatino Linotype', Georgia, serif;
+  color: #6B6560;
+  margin-bottom: 1.5rem;
+}
+
+/* Secondary button variant (used in reader error state back link) */
+.btn--secondary {
+  background-color: transparent;
+  color: #1E3A5F;
+  border-color: #1E3A5F;
+}
+
+.btn--secondary:hover {
+  background-color: #F0EBE3;
+}

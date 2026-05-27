@@ -96,11 +96,10 @@
           rel="noopener noreferrer">View on Standard Ebooks &#x2192;</a>
       </div>
 
-      {# Disabled Read CTA (D-15) — no link, no href, cursor not-allowed #}
-      <div class="book-detail__cta">
-        <span class="btn btn--primary btn--disabled book-detail__read-btn"
-              aria-disabled="true"
-              role="button">Read &#x2014; Coming soon</span>
+      {# Active Read CTA (D-16, per Plan 01 — unstarted state only) #}
+      {# Continue/Read-again states added in Plan 02 when reading_history is available #}
+      <div class="book-detail__cta" id="read-cta-{{ book['slug'][1:] | replace('/', '-') }}">
+        <a href="/read/{{ book['slug'][1:] }}" class="btn btn--primary book-detail__read-btn">Read</a>
       </div>
 
     </div>{# /.book-detail__meta #}
