@@ -96,11 +96,21 @@
           rel="noopener noreferrer">View on Standard Ebooks &#x2192;</a>
       </div>
 
-      {# Active Read CTA (D-16, per Plan 01 — unstarted state only) #}
-      {# Continue/Read-again states added in Plan 02 when reading_history is available #}
-      <div class="book-detail__cta" id="read-cta-{{ book['slug'][1:] | replace('/', '-') }}">
-        <a href="/read/{{ book['slug'][1:] }}" class="btn btn--primary book-detail__read-btn">Read</a>
+      {# Read CTA — three states per D-16 #}
+      <div class="book-detail__cta" id="read-cta-area">
+        {% if history and history['completed'] %}
+          {# Completed state #}
+          <a href="/read/{{ book['slug'][1:] }}" class="btn btn--primary book-detail__read-btn">Read again</a>
+        {% elif history and history['progress_pct'] and history['progress_pct'] > 0 %}
+          {# In-progress state — link to reader at saved anchor #}
+          <a href="/read/{{ book['slug'][1:] }}{% if history.get('anchor_id') %}#{{ history['anchor_id'] }}{% endif %}"
+             class="btn btn--primary book-detail__read-btn">Continue reading</a>
+        {% else %}
+          {# Unstarted state #}
+          <a href="/read/{{ book['slug'][1:] }}" class="btn btn--primary book-detail__read-btn">Read</a>
+        {% endif %}
       </div>
+      {# Mark as read/unread toggle (D-17) — added in Plan 04 #}
 
     </div>{# /.book-detail__meta #}
   </div>{# /.book-detail__hero #}

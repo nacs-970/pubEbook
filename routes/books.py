@@ -16,13 +16,13 @@ Security:
 """
 from typing import Annotated
 
-from fastapi import APIRouter, Header, HTTPException, Query, Request
-from fastapi.responses import HTMLResponse
+from fastapi import APIRouter, Form, Header, HTTPException, Query, Request
+from fastapi.responses import HTMLResponse, Response
 from fastapi.templating import Jinja2Templates
 from sqlite_utils.db import NotFoundError
 
 from config import PER_PAGE, SE_SUBJECT_LABELS, SE_SUBJECTS, VALID_SORT_VALUES
-from db.queries import get_books
+from db.queries import get_books, get_reading_history_for_book, set_completed, upsert_progress
 
 router = APIRouter()
 templates = Jinja2Templates(directory="templates")
@@ -139,8 +139,44 @@ async def book_detail(request: Request, slug: str) -> HTMLResponse:
         book["cover_url"] = f"https://standardebooks.org{url}"
 
     subjects = list(db["subjects"].rows_where("book_slug = ?", [book["slug"]]))
+    history = get_reading_history_for_book(db, book["slug"])
     return templates.TemplateResponse(
         request,
         "books/detail.html",
-        {"book": book, "subjects": subjects},
+        {"book": book, "subjects": subjects, "history": history},
     )
+
+
+@router.post("/books/{slug:path}/progress")
+async def save_progress(
+    request: Request,
+    slug: str,
+    progress_pct: float = Form(...),
+    anchor_id: str = Form(""),
+) -> Response:
+    """Save reading progress. Called by reader.js via navigator.sendBeacon (D-08).
+
+    Returns 204 — client-side JS discards the response.
+    progress_pct is clamped to [0.0, 1.0] server-side in upsert_progress (T-02-05).
+    """
+    db = request.app.state.db
+    full_slug = f"/{slug}"
+    try:
+        db["books"].get(full_slug)
+    except NotFoundError:
+        raise HTTPException(status_code=404, detail="Book not found")
+    upsert_progress(db, full_slug, progress_pct, anchor_id or None)
+    return Response(status_code=204)
+
+
+@router.post("/books/{slug:path}/complete")
+async def complete_book(request: Request, slug: str) -> Response:
+    """Set reading_history.completed=1. Called by reader.js at 100% progress (D-09)."""
+    db = request.app.state.db
+    full_slug = f"/{slug}"
+    try:
+        db["books"].get(full_slug)
+    except NotFoundError:
+        raise HTTPException(status_code=404, detail="Book not found")
+    set_completed(db, full_slug, 1)
+    return Response(status_code=204)
