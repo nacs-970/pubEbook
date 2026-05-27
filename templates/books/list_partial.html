@@ -100,10 +100,16 @@
 {# ------------------------------------------------------------------ #}
 <div class="book-grid" aria-label="Book catalog">
   {% for book in books %}
-  <a href="/books/{{ book['slug'][1:] }}" class="book-card">
+  <a href="/books/{{ book['slug'][1:] }}" class="book-card" style="position: relative;">
     {% if book['cover_url'] %}
     <img src="{{ book['cover_url'] }}" alt="{{ book['title'] }}" class="book-card__cover"
          onerror="this.style.display='none'">
+    {% endif %}
+    {% if book.get('rating_value') %}
+    <span class="book-card__rating-badge book-card__rating-badge--{{ book['rating_value'] }}"
+          aria-label="You rated this thumbs {{ book['rating_value'] }}">
+      {% if book['rating_value'] == 'up' %}&#x1F44D;{% else %}&#x1F44E;{% endif %}
+    </span>
     {% endif %}
     <h3 class="book-card__title">{{ book['title'] }}</h3>
     <p class="book-card__author">{{ book['author'] }}</p>

@@ -1,0 +1,34 @@
+{# Rating widget partial — shared across detail page, reader bar, and history cards.
+   Variables required in calling scope:
+     slug   — URL-form slug without leading / (e.g. "ebooks/jane-austen/...")
+     rating — "up", "down", or None
+
+   HTMX: hx-swap="outerHTML" replaces the entire widget div.
+   ID uses hyphens in place of slashes for a valid CSS selector (HTMX querySelector).
+   The hx-post URL uses the original slash-form slug.
+
+   UI-SPEC: Rating Widget (D-11, D-12, D-13).
+#}
+{% set widget_id = "rating-" ~ slug | replace("/", "-") %}
+<div class="rating-widget" id="{{ widget_id }}">
+  <button
+    class="rating-btn{% if rating == 'up' %} rating-btn--active{% endif %}"
+    hx-post="/books/{{ slug }}/rate"
+    hx-vals='{"value": "up"}'
+    hx-target="#{{ widget_id }}"
+    hx-swap="outerHTML"
+    aria-label="Thumbs up{% if rating == 'up' %} (active){% endif %}"
+    type="button">
+    &#x1F44D;
+  </button>
+  <button
+    class="rating-btn{% if rating == 'down' %} rating-btn--active{% endif %}"
+    hx-post="/books/{{ slug }}/rate"
+    hx-vals='{"value": "down"}'
+    hx-target="#{{ widget_id }}"
+    hx-swap="outerHTML"
+    aria-label="Thumbs down{% if rating == 'down' %} (active){% endif %}"
+    type="button">
+    &#x1F44E;
+  </button>
+</div>

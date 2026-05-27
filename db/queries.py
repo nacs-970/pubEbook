@@ -130,6 +130,7 @@ def get_books(
         SELECT COUNT(*)
         FROM books b
         LEFT JOIN reading_history rh ON b.slug = rh.book_slug
+        LEFT JOIN ratings r ON r.book_slug = b.slug
         WHERE {where_clause}
     """
     total: int = db.execute(count_sql, params).fetchone()[0]
@@ -138,12 +139,15 @@ def get_books(
     # 4. Data query — ORDER BY b.<column> to avoid ambiguity under LEFT JOIN.
     #    sort_column comes from SORT_COLUMN_MAP (not user input) — safe to
     #    interpolate.  All other values are bound parameters.
+    #    r.value AS rating_value — available as book["rating_value"] in browse
+    #    template for D-14 browse grid thumbs badge (T-02-11: alias only, safe).
     # ------------------------------------------------------------------
     offset = (page - 1) * per_page
     data_sql = f"""
-        SELECT b.*
+        SELECT b.*, r.value AS rating_value
         FROM books b
         LEFT JOIN reading_history rh ON b.slug = rh.book_slug
+        LEFT JOIN ratings r ON r.book_slug = b.slug
         WHERE {where_clause}
         ORDER BY b.{sort_column} {sort_direction}
         LIMIT ? OFFSET ?

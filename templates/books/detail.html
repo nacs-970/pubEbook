@@ -112,6 +112,12 @@
       </div>
       {# Mark as read/unread toggle (D-17) — added in Plan 04 #}
 
+      {# Rating widget (D-11) — primary surface on detail page #}
+      <div class="book-detail__rating">
+        {% set slug = book['slug'][1:] %}
+        {% include "books/_rating.html" %}
+      </div>
+
     </div>{# /.book-detail__meta #}
   </div>{# /.book-detail__hero #}
 
