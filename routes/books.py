@@ -22,7 +22,15 @@ from fastapi.templating import Jinja2Templates
 from sqlite_utils.db import NotFoundError
 
 from config import PER_PAGE, SE_SUBJECT_LABELS, SE_SUBJECTS, VALID_SORT_VALUES
-from db.queries import get_books, get_reading_history_for_book, set_completed, upsert_progress
+from db.queries import (
+    delete_rating,
+    get_books,
+    get_rating,
+    get_reading_history_for_book,
+    set_completed,
+    upsert_progress,
+    upsert_rating,
+)
 
 router = APIRouter()
 templates = Jinja2Templates(directory="templates")
@@ -140,10 +148,12 @@ async def book_detail(request: Request, slug: str) -> HTMLResponse:
 
     subjects = list(db["subjects"].rows_where("book_slug = ?", [book["slug"]]))
     history = get_reading_history_for_book(db, book["slug"])
+    rating_row = get_rating(db, book["slug"])
+    rating = rating_row["value"] if rating_row else None
     return templates.TemplateResponse(
         request,
         "books/detail.html",
-        {"book": book, "subjects": subjects, "history": history},
+        {"book": book, "subjects": subjects, "history": history, "rating": rating},
     )
 
 
@@ -180,3 +190,43 @@ async def complete_book(request: Request, slug: str) -> Response:
         raise HTTPException(status_code=404, detail="Book not found")
     set_completed(db, full_slug, 1)
     return Response(status_code=204)
+
+
+@router.post("/books/{slug:path}/rate", response_class=HTMLResponse)
+async def rate_book(
+    request: Request,
+    slug: str,
+    value: str = Form(...),
+) -> HTMLResponse:
+    """Toggle rating: up/down switches; clicking active removes (D-13).
+
+    Returns updated _rating.html partial for HTMX outerHTML swap.
+
+    Security:
+      - value validated against ("up", "down") before any DB operation (T-02-09)
+      - slug validated via db["books"].get() — unknown slug → 404 (T-02-10)
+    """
+    if value not in ("up", "down"):
+        raise HTTPException(status_code=400, detail="value must be 'up' or 'down'")
+    db = request.app.state.db
+    full_slug = f"/{slug}"
+    try:
+        db["books"].get(full_slug)
+    except NotFoundError:
+        raise HTTPException(status_code=404, detail="Book not found")
+
+    existing = get_rating(db, full_slug)
+    if existing and existing["value"] == value:
+        # D-13: clicking active rating removes it (toggle-to-remove)
+        delete_rating(db, full_slug)
+        new_rating = None
+    else:
+        # New rating or switch from other value
+        upsert_rating(db, full_slug, value)
+        new_rating = value
+
+    return templates.TemplateResponse(
+        request,
+        "books/_rating.html",
+        {"slug": slug, "rating": new_rating},
+    )
